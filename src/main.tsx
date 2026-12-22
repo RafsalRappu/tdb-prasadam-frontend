@@ -1,10 +1,21 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
+import { Provider } from 'react-redux'
 import App from './App.tsx'
+import './index.css'
+import { createQueryClient } from './queryClient'
+import { createAppStore } from './store'
+
+const queryClient = createQueryClient()
+const store = createAppStore()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </Provider>
   </StrictMode>,
 )
