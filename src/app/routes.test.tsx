@@ -75,6 +75,18 @@ describe('Routes', () => {
     expect(await screen.findByLabelText('Mobile number')).toBeInTheDocument()
   })
 
+  it('opens the order list from the link in the header', async () => {
+    const user = userEvent.setup()
+    const { router } = renderApp()
+    await screen.findByText('Aravana')
+
+    await user.click(screen.getByRole('link', { name: 'Order list' }))
+
+    expect(await screen.findByRole('heading', { name: 'Order list' })).toBeInTheDocument()
+    expect(await screen.findByRole('table')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/orders')
+  })
+
   it('shows a page not found message for an unknown address, with a way back', async () => {
     renderApp('/nothing-here')
 
