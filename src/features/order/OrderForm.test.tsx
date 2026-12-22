@@ -44,6 +44,26 @@ describe('Order form', () => {
     expect(screen.getByLabelText('Your name')).toHaveFocus()
   })
 
+  it('tells screen readers which fields are required and announces every message', async () => {
+    const user = userEvent.setup()
+    render(<OrderForm templeId="sabarimala" onSubmit={vi.fn()} />)
+    await screen.findByLabelText('Collection counter')
+    for (const label of ['Your name', 'Mobile number', 'Collection counter', 'Collection date']) {
+      expect(screen.getByLabelText(label)).toBeRequired()
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+
+    // the date starts on today, so three fields have a problem. Each message is an alert and is the description of its field
+    const alerts = screen.getAllByRole('alert')
+    expect(alerts.map((alert) => alert.textContent)).toEqual([
+      'Enter your name.',
+      'Enter your mobile number.',
+      'Choose a collection counter.',
+    ])
+    expect(screen.getByLabelText('Your name')).toHaveAccessibleDescription(alerts[0].textContent!)
+  })
+
   it('rejects a collection date in the past', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()

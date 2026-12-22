@@ -52,7 +52,7 @@ export function OrderForm({ templeId, onSubmit, pending = false, error }: OrderF
         Collection details
       </h2>
 
-      <Field id="order-name" label="Your name" error={errors.devoteeName?.message}>
+      <Field id="order-name" label="Your name" error={errors.devoteeName?.message} required>
         {(control) => (
           <input
             {...control}
@@ -64,7 +64,7 @@ export function OrderForm({ templeId, onSubmit, pending = false, error }: OrderF
         )}
       </Field>
 
-      <Field id="order-phone" label="Mobile number" error={errors.phone?.message}>
+      <Field id="order-phone" label="Mobile number" error={errors.phone?.message} required>
         {(control) => (
           <input
             {...control}
@@ -79,7 +79,7 @@ export function OrderForm({ templeId, onSubmit, pending = false, error }: OrderF
       </Field>
 
       {countersStatus === 'success' && counters ? (
-        <Field id="order-counter" label="Collection counter" error={errors.counterId?.message}>
+        <Field id="order-counter" label="Collection counter" error={errors.counterId?.message} required>
           {(control) => (
             <select {...control} {...register('counterId')} className={inputClass(Boolean(errors.counterId))}>
               <option value="">Choose a counter</option>
@@ -107,7 +107,7 @@ export function OrderForm({ templeId, onSubmit, pending = false, error }: OrderF
         </div>
       )}
 
-      <Field id="order-date" label="Collection date" error={errors.collectionDate?.message}>
+      <Field id="order-date" label="Collection date" error={errors.collectionDate?.message} required>
         {(control) => (
           <input
             {...control}
