@@ -12,11 +12,13 @@ export function CartPage() {
   const templeName = useTemples().data?.find((t) => t.id === templeId)?.name
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-3xl space-y-6">
       <Cart />
 
       {lines.length === 0 ? (
-        <LinkButton to="/">Browse prasadam</LinkButton>
+        <LinkButton to="/" variant="dark">
+          Browse prasadam
+        </LinkButton>
       ) : (
         <>
           {templeName && <p className="text-sm text-stone-700">Prasadam of {templeName}</p>}
@@ -24,7 +26,9 @@ export function CartPage() {
             <LinkButton to={`/?temple=${encodeURIComponent(templeId ?? "")}`} variant="secondary">
               Add more items
             </LinkButton>
-            <LinkButton to="/order">Continue to collection details</LinkButton>
+            <LinkButton to="/order" className="sm:min-w-64">
+              Continue to collection details
+            </LinkButton>
           </div>
         </>
       )}

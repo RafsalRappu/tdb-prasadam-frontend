@@ -46,9 +46,9 @@ export function OrderForm({ templeId, onSubmit, pending = false, error }: OrderF
       }}
       noValidate
       aria-labelledby="order-form-heading"
-      className="space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-5"
+      className="space-y-5"
     >
-      <h2 id="order-form-heading" className="text-xl font-semibold tracking-tight">
+      <h2 id="order-form-heading" className="text-2xl font-extrabold tracking-tight text-brand-950">
         Collection details
       </h2>
 
@@ -93,15 +93,15 @@ export function OrderForm({ templeId, onSubmit, pending = false, error }: OrderF
         </Field>
       ) : (
         <div>
-          <p className="block text-sm font-medium text-stone-800">Collection counter</p>
+          <p className="block text-sm font-semibold text-brand-950">Collection counter</p>
           {countersStatus === 'error' ? (
             <ErrorState
               message="We could not load the collection counters. Please try again."
               onRetry={() => void countersQuery.refetch()}
             />
           ) : (
-            <div role="status" className="mt-1.5 h-11 rounded-xl bg-stone-200 motion-safe:animate-pulse">
-              <span className="sr-only">Loading counters…</span>
+            <div role="status" className="mt-1.5 h-11 rounded-lg bg-brand-100 motion-safe:animate-pulse">
+              <span className="sr-only">Loading counters...</span>
             </div>
           )}
         </div>
@@ -121,18 +121,18 @@ export function OrderForm({ templeId, onSubmit, pending = false, error }: OrderF
       </Field>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 p-3 font-medium text-red-900 ring-1 ring-red-300">
+        <p role="alert" className="rounded-lg bg-red-50 p-3 font-medium text-red-900 ring-1 ring-red-300">
           {error}
         </p>
       )}
 
-      {/* aria-disabled, not disabled, so the button keeps the keyboard focus while the order is sent */}
+      {/* aria-disabled, not disabled, so the button keeps the focus while the order is sent */}
       <Button
         type="submit"
-        className="w-full text-lg aria-disabled:cursor-wait aria-disabled:opacity-60"
+        className="w-full text-lg aria-disabled:cursor-wait aria-disabled:opacity-60 sm:w-auto sm:min-w-64"
         aria-disabled={pending || undefined}
       >
-        {pending ? 'Placing order…' : 'Place order'}
+        {pending ? 'Placing order...' : 'Place order'}
       </Button>
     </form>
   )

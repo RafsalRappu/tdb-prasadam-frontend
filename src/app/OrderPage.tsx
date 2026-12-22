@@ -19,18 +19,20 @@ export function OrderPage() {
   const navigate = useNavigate()
   const { templeId, lines } = useAppSelector((state) => state.cart)
   const placeOrder = usePlaceOrder()
-  // Two quick taps can both get past the form check before the first one is marked as pending.
+  // two quick taps can both pass the form check before the first is marked pending
   const sending = useRef(false)
 
-  // The order is placed and the cart is already empty. Do not flash "your cart is empty" before the confirmation opens.
-  if (placeOrder.isSuccess) return <LoadingState label="Your order is placed. Opening the confirmation…" rows={2} />
+  // the order is placed and the cart is empty: do not flash "your cart is empty"
+  if (placeOrder.isSuccess) return <LoadingState label="Your order is placed. Opening the confirmation..." rows={2} />
 
   if (!templeId || lines.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
-        <h1 className="text-xl font-semibold tracking-tight">Your order</h1>
+      <div className="mx-auto max-w-3xl space-y-5">
+        <h1 className="text-3xl font-extrabold tracking-tight text-brand-950 sm:text-4xl">Your order</h1>
         <EmptyState>Your cart is empty, so there is nothing to order yet.</EmptyState>
-        <LinkButton to="/">Browse prasadam</LinkButton>
+        <LinkButton to="/" variant="dark">
+          Browse prasadam
+        </LinkButton>
       </div>
     )
   }
@@ -50,8 +52,8 @@ export function OrderPage() {
     )
   }
 
-  // A failed call is worth another try. A refusal from the server (for example an item that is not
-  // available any more) says what is wrong, so its message is shown.
+  // A failed call can be tried again. A refusal from the server
+  // says what is wrong, so its message is shown.
   const error = placeOrder.isError
     ? placeOrder.error instanceof ApiError && placeOrder.error.code !== 'NETWORK'
       ? placeOrder.error.message
@@ -59,11 +61,18 @@ export function OrderPage() {
     : undefined
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <h1 className="text-xl font-semibold tracking-tight">Your order</h1>
-      <OrderSummary lines={lines} />
-      {/* the form is per temple (counters), so it starts empty when the temple changes */}
-      <OrderForm key={templeId} templeId={templeId} onSubmit={submit} pending={placeOrder.isPending} error={error} />
+    <div className="space-y-6">
+      <h1 className="text-3xl font-extrabold tracking-tight text-brand-950 sm:text-4xl">Your order</h1>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-10">
+        {/* above the form on a phone, beside it on a big screen */}
+        <div className="lg:order-2">
+          <OrderSummary lines={lines} />
+        </div>
+        {/* the form starts empty when the temple changes (other counters) */}
+        <div className="lg:order-1">
+          <OrderForm key={templeId} templeId={templeId} onSubmit={submit} pending={placeOrder.isPending} error={error} />
+        </div>
+      </div>
     </div>
   )
 }
