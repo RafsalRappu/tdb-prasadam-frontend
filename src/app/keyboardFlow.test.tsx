@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { configureMockApi, resetMockApiConfig, resetMockData } from '../api'
+import { expectFocusOnHeading } from '../test/focus'
 import { renderApp } from '../test/renderApp'
 
 beforeEach(() => {
@@ -44,7 +45,7 @@ describe('The whole ordering flow with the keyboard only', () => {
     // 2. cart: the bar at the bottom is a link, and the page change moves the focus to the new heading
     await tabTo(user, screen.getByRole('link', { name: 'View cart' }))
     await user.keyboard('{Enter}')
-    expect(await screen.findByRole('heading', { name: /your cart/i })).toHaveFocus()
+    await expectFocusOnHeading({ name: /your cart/i })
     expect(screen.getByTestId('cart-total')).toHaveTextContent('₹250')
 
     // the quantity can be changed and the line removed with the keyboard too
@@ -58,7 +59,7 @@ describe('The whole ordering flow with the keyboard only', () => {
     // 3. order form: every field is reached in order, with its label
     await tabTo(user, screen.getByRole('link', { name: 'Continue to collection details' }))
     await user.keyboard('{Enter}')
-    expect(await screen.findByRole('heading', { name: 'Your order' })).toHaveFocus()
+    await expectFocusOnHeading({ name: 'Your order' })
 
     await tabTo(user, await screen.findByLabelText('Your name'))
     await user.keyboard('Rafsal V B')
@@ -76,14 +77,13 @@ describe('The whole ordering flow with the keyboard only', () => {
     // 4. place the order with Enter, the confirmation takes the focus
     await tabTo(user, screen.getByRole('button', { name: 'Place order' }))
     await user.keyboard('{Enter}')
-    const heading = await screen.findByRole('heading', { name: 'Your order is placed' })
-    expect(heading).toHaveFocus()
+    await expectFocusOnHeading({ name: 'Your order is placed' })
     expect(screen.getByTestId('order-number')).toHaveTextContent('TDB-2000')
 
     // 5. and the way back to more prasadam is a link
     await tabTo(user, screen.getByRole('link', { name: 'Order more prasadam' }))
     await user.keyboard('{Enter}')
-    expect(await screen.findByRole('heading', { name: 'Prasadam' })).toHaveFocus()
+    await expectFocusOnHeading({ name: 'Prasadam' })
   })
 
   it('leaves a way out with the keyboard when the cart is empty', async () => {
@@ -92,6 +92,6 @@ describe('The whole ordering flow with the keyboard only', () => {
     // nothing in the cart yet: there is a way out with the keyboard
     await tabTo(user, await screen.findByRole('link', { name: 'Browse prasadam' }))
     await user.keyboard('{Enter}')
-    expect(await screen.findByRole('heading', { name: 'Prasadam' })).toHaveFocus()
+    await expectFocusOnHeading({ name: 'Prasadam' })
   })
 })

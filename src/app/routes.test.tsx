@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { configureMockApi, resetMockApiConfig, resetMockData } from '../api'
 import { CART_STORAGE_KEY } from '../features/cart/cartStorage'
+import { expectFocusOnHeading } from '../test/focus'
 import { renderApp } from '../test/renderApp'
 
 beforeEach(() => {
@@ -50,8 +51,8 @@ describe('Routes', () => {
     renderApp('/order')
 
     const summary = await screen.findByRole('region', { name: 'Order summary' })
-    expect(within(summary).getByText('2 × Aravana')).toBeInTheDocument()
-    expect(within(summary).getByText('1 × Appam')).toBeInTheDocument()
+    expect(within(summary).getByText('2 x Aravana')).toBeInTheDocument()
+    expect(within(summary).getByText('1 x Appam')).toBeInTheDocument()
     expect(screen.getByTestId('order-total')).toHaveTextContent('₹250')
     expect(within(summary).getByRole('link', { name: /Change/ })).toHaveAttribute('href', '/cart')
     expect(await screen.findByLabelText('Your name')).toBeInTheDocument()
@@ -91,17 +92,17 @@ describe('Routes', () => {
     const user = userEvent.setup()
     renderApp()
     const heading = await screen.findByRole('heading', { name: 'Prasadam' })
-    expect(document.title).toBe('Prasadam · TDB Prasadam Pre-order')
+    expect(document.title).toBe('Prasadam - TDB Prasadam Pre-order')
     // when the app opens the first Tab must still reach the "Skip to content" link
     expect(heading).not.toHaveFocus()
 
     await user.click(screen.getByRole('link', { name: 'Cart' }))
-    expect(await screen.findByRole('heading', { name: /your cart/i })).toHaveFocus()
-    expect(document.title).toBe('Your cart · TDB Prasadam Pre-order')
+    await expectFocusOnHeading({ name: /your cart/i })
+    expect(document.title).toBe('Your cart - TDB Prasadam Pre-order')
 
     await user.click(screen.getByRole('link', { name: 'Order list' }))
-    expect(await screen.findByRole('heading', { name: 'Order list' })).toHaveFocus()
-    expect(document.title).toBe('Order list · TDB Prasadam Pre-order')
+    await expectFocusOnHeading({ name: 'Order list' })
+    expect(document.title).toBe('Order list - TDB Prasadam Pre-order')
   })
 
   it('shows a page not found message for an unknown address, with a way back', async () => {
