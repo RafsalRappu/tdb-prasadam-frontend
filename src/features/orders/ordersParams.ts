@@ -15,7 +15,7 @@ export interface OrdersFilters {
   page: number
 }
 
-// The URL is typed by people (or edited), so every value is checked and bad ones are ignored.
+// The URL can be edited, so every value is checked and bad ones are ignored.
 export function parseOrdersParams(params: URLSearchParams): OrdersFilters {
   const templeId = params.get('temple') ?? ''
   const date = params.get('date') ?? ''

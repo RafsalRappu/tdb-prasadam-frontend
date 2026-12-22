@@ -3,7 +3,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/StateMess
 import { Pagination } from '../../components/ui/Pagination'
 import { viewStatus } from '../../lib/queryStatus'
 import { ItemSearch } from './ItemSearch'
-import { ItemsTable } from './ItemsTable'
+import { ItemsGrid } from './ItemsGrid'
 import { useItems } from './queries'
 import { useItemsParams } from './useItemsParams'
 
@@ -26,14 +26,25 @@ export function ItemsList({ templeId, templeName }: ItemsListProps) {
   }, [data, isPlaceholder, page, setPage])
 
   return (
-    <section aria-labelledby="items-heading" aria-busy={itemsQuery.isFetching} className="space-y-4">
-      <h1 id="items-heading" className="text-xl font-semibold tracking-tight">
-        Prasadam
-      </h1>
+    <section aria-labelledby="items-heading" aria-busy={itemsQuery.isFetching} className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+        <div>
+          <h2 id="items-heading" className="text-2xl font-extrabold tracking-tight text-brand-950">
+            Prasadam items
+          </h2>
+          {status === 'success' && data && data.total > 0 && (
+            <p className="mt-0.5 text-sm text-stone-700" aria-live="polite">
+              Showing {(data.page - 1) * data.pageSize + 1}-{(data.page - 1) * data.pageSize + data.items.length} of{' '}
+              {data.total} {data.total === 1 ? 'item' : 'items'}
+            </p>
+          )}
+        </div>
+        <div className="sm:w-72">
+          <ItemSearch value={search} onSearch={setSearch} />
+        </div>
+      </div>
 
-      <ItemSearch value={search} onSearch={setSearch} />
-
-      {status === 'loading' && <LoadingState label="Loading prasadam items…" rows={5} />}
+      {status === 'loading' && <LoadingState label="Loading prasadam items..." rows={6} grid />}
       {status === 'error' && (
         <ErrorState
           message="We could not load the prasadam items. Please try again."
@@ -43,15 +54,11 @@ export function ItemsList({ templeId, templeName }: ItemsListProps) {
       {status === 'success' && data && (
         <>
           {data.total === 0 ? (
-            <EmptyState>{search ? `No items match “${search}”.` : 'This temple has no prasadam items yet.'}</EmptyState>
+            <EmptyState>{search ? `No items match "${search}".` : 'This temple has no prasadam items yet.'}</EmptyState>
           ) : (
             <>
-              <p className="text-sm text-stone-700" aria-live="polite">
-                Showing {(data.page - 1) * data.pageSize + 1}–{(data.page - 1) * data.pageSize + data.items.length} of{' '}
-                {data.total} {data.total === 1 ? 'item' : 'items'}
-              </p>
               <div className={isPlaceholder ? 'opacity-60 motion-safe:transition-opacity' : undefined}>
-                <ItemsTable items={data.items} templeId={templeId} templeName={templeName} />
+                <ItemsGrid items={data.items} templeId={templeId} templeName={templeName} />
               </div>
               <Pagination
                 label="Prasadam pages"

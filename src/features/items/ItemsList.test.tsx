@@ -12,12 +12,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1) // without the header row
-// the first letter in a circle is only decoration, so read the name itself
-const names = () => rows().map((row) => within(row).getByRole('rowheader').querySelector('p')!.textContent)
+const cards = () => within(screen.getByRole('list', { name: /^Prasadam of/ })).getAllByRole('listitem')
+const names = () => cards().map((card) => within(card).getByRole('heading', { level: 3 }).textContent)
 const summary = () => screen.getByText(/^Showing/)
 
-describe('Items table', () => {
+describe('Items grid', () => {
   it('shows a loading state, then the first page of the first temple with prices', async () => {
     renderApp()
 
@@ -25,11 +24,8 @@ describe('Items table', () => {
     expect(await screen.findByText('Aravana')).toBeInTheDocument()
     expect(screen.getByText('₹100')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
-    for (const name of ['Item', 'Price']) {
-      expect(screen.getByRole('columnheader', { name })).toBeInTheDocument()
-    }
-    expect(rows()).toHaveLength(5)
-    expect(summary()).toHaveTextContent('Showing 1–5 of 9 items')
+    expect(cards()).toHaveLength(6)
+    expect(summary()).toHaveTextContent('Showing 1-6 of 9 items')
   })
 
   it('filters by name: typing "ara" shows Aravana and hides the rest', async () => {
@@ -52,19 +48,39 @@ describe('Items table', () => {
 
     await user.type(screen.getByLabelText('Search items'), 'pizza')
 
-    expect(await screen.findByText(/No items match “pizza”/)).toBeInTheDocument()
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(await screen.findByText(/No items match "pizza"/)).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: /^Prasadam of/ })).not.toBeInTheDocument()
   })
 
   it('marks inactive items as not available, at the end of the list, without a price or Add button', async () => {
     renderApp('/?page=2')
     await screen.findByText('Ela Ada')
 
-    const row = screen.getByText('Ela Ada').closest('tr')!
-    expect(row).toHaveTextContent('Not available today')
-    expect(row).not.toHaveTextContent('₹')
-    expect(within(row).queryByRole('button')).not.toBeInTheDocument()
+    const card = screen.getByText('Ela Ada').closest('li')!
+    expect(card).toHaveTextContent('Not available today')
+    expect(card).not.toHaveTextContent('₹')
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument()
     expect(names().at(-1)).toBe('Ela Ada')
+  })
+
+  it('tells screen readers what was added to the cart, and when no more can be added', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(
+      'tdb-prasadam-cart-v1',
+      JSON.stringify({
+        templeId: 'sabarimala',
+        lines: [{ itemId: 'sabarimala-item-2', name: 'Appam', unitPrice: 50, quantity: 20 }],
+      }),
+    )
+    renderApp()
+    await screen.findByText('Aravana')
+
+    await user.click(screen.getByRole('button', { name: 'Add Aravana to cart' }))
+    const added = screen.getByText('Aravana added to the cart. 1 in the cart.')
+    expect(added).toHaveAttribute('aria-live', 'polite')
+
+    await user.click(screen.getByRole('button', { name: 'Add Appam to cart' }))
+    expect(screen.getByText('Appam: you can order at most 20.')).toBeInTheDocument()
   })
 
   it('loads the items of another temple when the temple changes', async () => {
@@ -90,10 +106,10 @@ describe('Pages of items', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
-    expect(await screen.findByText('Ney Payasam')).toBeInTheDocument()
+    expect(await screen.findByText('Vadamala')).toBeInTheDocument()
     expect(screen.queryByText('Aravana')).not.toBeInTheDocument()
-    expect(names()).toHaveLength(4)
-    expect(summary()).toHaveTextContent('Showing 6–9 of 9 items')
+    expect(names()).toHaveLength(3)
+    expect(summary()).toHaveTextContent('Showing 7-9 of 9 items')
     expect(router.state.location.search).toBe('?page=2')
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
 
@@ -105,14 +121,14 @@ describe('Pages of items', () => {
   it('opens on the page in the address, like after a refresh', async () => {
     renderApp('/?page=2')
 
-    expect(await screen.findByText('Ney Payasam')).toBeInTheDocument()
+    expect(await screen.findByText('Vadamala')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('goes back to the first page when the search changes', async () => {
     const user = userEvent.setup()
     const { router } = renderApp('/?page=2')
-    await screen.findByText('Ney Payasam')
+    await screen.findByText('Vadamala')
 
     await user.type(screen.getByLabelText('Search items'), 'payasam')
 
@@ -123,7 +139,7 @@ describe('Pages of items', () => {
   it('follows the server when the page in the address is too high', async () => {
     const { router } = renderApp('/?page=99')
 
-    expect(await screen.findByText('Ney Payasam')).toBeInTheDocument()
+    expect(await screen.findByText('Vadamala')).toBeInTheDocument()
     await waitFor(() => expect(router.state.location.search).toBe('?page=2'))
   })
 
@@ -132,7 +148,7 @@ describe('Pages of items', () => {
 
     expect(await screen.findByText('Aravana')).toBeInTheDocument()
     expect(screen.getByLabelText('Temple')).toHaveValue('sabarimala')
-    expect(summary()).toHaveTextContent('Showing 1–5 of 9 items')
+    expect(summary()).toHaveTextContent('Showing 1-6 of 9 items')
   })
 
   it('shows the search from the address in the search box', async () => {

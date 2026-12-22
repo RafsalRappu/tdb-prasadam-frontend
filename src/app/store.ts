@@ -2,7 +2,7 @@ import { configureStore } from '@reduxjs/toolkit'
 import { cartReducer } from '../features/cart/cartSlice'
 import { loadCart, saveCart } from '../features/cart/cartStorage'
 
-/** A new store per call so tests do not share state. The cart is restored from and saved to localStorage. */
+/** A new store per call, so tests do not share state. */
 export function createAppStore() {
   const store = configureStore({
     reducer: { cart: cartReducer },
@@ -12,7 +12,7 @@ export function createAppStore() {
   let saved = store.getState().cart.lines
   store.subscribe(() => {
     const { cart } = store.getState()
-    // Only write when the cart really changed (not for e.g. dismissing the notice).
+    // only save when the cart changed
     if (cart.lines !== saved) {
       saved = cart.lines
       saveCart(cart)

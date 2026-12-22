@@ -31,9 +31,8 @@ export function usePrefetchCounters(templeId: string) {
 
 export type OrderRequest = Omit<CreateOrderRequest, 'idempotencyKey'>
 
-// Places the order. Trying the same order again sends the same key, so if the first try did get
-// through (and only the answer was lost) the server gives back that order and no second one is made.
-// A changed order (other items, other details) is a different order and gets a new key.
+// Places the order. Trying the same order again sends the same key, so if the first try
+// got through the server gives back that order. A changed order gets a new key.
 export function usePlaceOrder() {
   const dispatch = useAppDispatch()
   const lastTry = useRef<{ signature: string; key: string } | undefined>(undefined)
@@ -44,7 +43,7 @@ export function usePlaceOrder() {
       if (lastTry.current?.signature !== signature) lastTry.current = { signature, key: newId() }
       return createOrder({ ...request, idempotencyKey: lastTry.current.key })
     },
-    // This runs even when the devotee has left the page by then, so an order that was placed never stays in the cart.
+    // runs even if the devotee left the page, so a placed order never stays in the cart
     onSuccess: () => {
       dispatch(clearCart())
     },

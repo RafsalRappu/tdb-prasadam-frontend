@@ -1,6 +1,5 @@
-// A random id, used for the key that makes a repeated order request safe.
-// crypto.randomUUID only exists on secure pages (https or localhost), so a phone that opens
-// the app by the address of a computer on the network needs the fallback.
+// A random id for the key that makes a repeated order request safe.
+// crypto.randomUUID needs a secure page (https or localhost), so there is a fallback.
 export function newId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`

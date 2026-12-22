@@ -44,7 +44,7 @@ export const counters: Counter[] = [
   { id: 'ettumanoor-east', templeId: 'ettumanoor', name: 'East Nada Counter' },
 ]
 
-/** Small deterministic PRNG so the seeded orders are the same on every load. */
+// small random generator with a fixed seed, so the orders are the same on every load
 function mulberry32(seed: number) {
   let a = seed
   return () => {
@@ -81,7 +81,7 @@ export function buildSeedOrders(count = 50, today = todayISO()): Order[] {
       quantity: 1 + Math.floor(rand() * 4),
     }))
 
-    // Collection dates span from 6 days ago to 8 days ahead.
+    // collection dates from 6 days ago to 8 days ahead
     const offset = Math.floor(rand() * 15) - 6
     const collectionDate = addDays(today, offset)
 

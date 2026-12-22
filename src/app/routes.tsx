@@ -6,15 +6,14 @@ import { NotFoundPage } from './NotFoundPage'
 import { OrderConfirmedPage } from './OrderConfirmedPage'
 import { RouteError } from './RouteError'
 
-// The items page and the confirmation are part of the main bundle (the confirmation must never fail to
-// open once an order is placed). The cart, the order form (with its form libraries) and the order list
-// are loaded when someone opens them.
+// The items page and the confirmation are in the main bundle. The cart,
+// the order form and the order list load when they are opened.
 export const routes: RouteObject[] = [
   {
     element: <AppLayout />,
     errorElement: <RouteError />,
     // shown while the page that was asked for is still loading
-    HydrateFallback: () => <LoadingState label="Loading the page…" rows={3} />,
+    HydrateFallback: () => <LoadingState label="Loading the page..." rows={3} />,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'cart', lazy: async () => ({ Component: (await import('./CartPage')).CartPage }) },

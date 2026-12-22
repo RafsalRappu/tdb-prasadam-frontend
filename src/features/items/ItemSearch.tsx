@@ -42,7 +42,7 @@ export function ItemSearch({ value, onSearch }: ItemSearchProps) {
     <Field id="item-search" label="Search items">
       {(control) => (
         <div className="relative">
-          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-stone-500" />
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-stone-600" />
           <input
             {...control}
             type="search"

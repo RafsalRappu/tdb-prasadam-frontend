@@ -15,7 +15,7 @@ interface ConfirmDialogProps {
 }
 
 // A small dialog that asks "are you sure?". Mount it only while it should be open.
-// Focus starts on the safe button, Tab stays inside, Escape closes, and focus goes back afterwards.
+// Focus starts on the safe button, Tab stays inside, Escape closes it.
 export function ConfirmDialog({
   title,
   children,

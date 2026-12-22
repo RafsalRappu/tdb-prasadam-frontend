@@ -5,9 +5,9 @@ import { useAppDispatch, useAppStore } from '../../app/hooks'
 import { itemKeys } from '../items/queries'
 import { syncWithCatalog } from './cartSlice'
 
-// Asks the server about the items in the cart when the cart or order page opens, and takes out
-// items that are not on sale any more and updates prices. The list on the home page only has
-// one page, so the cart cannot be checked there.
+// Asks the server about the items in the cart when the cart or order page opens,
+// removes items that are not on sale any more and updates prices.
+// The home page list has one page only, so the cart cannot be checked there.
 export function useCartSync() {
   const dispatch = useAppDispatch()
   const store = useAppStore()

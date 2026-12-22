@@ -22,8 +22,7 @@ const savedCartSchema = yup.object({
     .required(),
 })
 
-// If anything is wrong with the saved data (broken JSON, edited by hand, old
-// format) we just start with an empty cart.
+// If the saved data is broken or old, start with an empty cart.
 export function loadCart(): CartState {
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY)

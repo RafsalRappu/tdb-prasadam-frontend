@@ -21,11 +21,9 @@ export function resetMockApiConfig(): void {
 }
 
 /**
- * Runs `work` after a random delay, like a real request. With probability
- * `failureRate` the call rejects instead and `work` is not run, so a failed
- * call never changes the in-memory data.
- *
- * The result is cloned so callers can never mutate the "database" by accident.
+ * Runs `work` after a random delay. Sometimes it fails instead (failureRate),
+ * and then `work` is not run, so a failed call never changes the data.
+ * The result is copied, so callers cannot change the stored data by accident.
  */
 export function simulateNetwork<T>(work: () => T): Promise<T> {
   const { minDelayMs, maxDelayMs, failureRate } = config

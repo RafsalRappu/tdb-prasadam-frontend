@@ -34,7 +34,7 @@ export function Pagination({ page, totalPages, onPageChange, label }: Pagination
           </Button>
         </li>
 
-        {/* on a phone there is no room for all the numbers */}
+        {/* no room for all the numbers on a phone */}
         <li className="px-2 text-sm text-stone-700 sm:hidden">
           Page {page} of {totalPages}
         </li>
@@ -42,12 +42,12 @@ export function Pagination({ page, totalPages, onPageChange, label }: Pagination
         {getPageItems(page, totalPages).map((item, index) =>
           item === 'gap' ? (
             <li key={`gap-${index}`} aria-hidden="true" className="hidden px-1 text-stone-600 sm:block">
-              …
+              ...
             </li>
           ) : (
             <li key={item} className="hidden sm:block">
               <Button
-                variant={item === page ? 'primary' : 'ghost'}
+                variant={item === page ? 'dark' : 'ghost'}
                 size="sm"
                 aria-label={`Page ${item}`}
                 aria-current={item === page ? 'page' : undefined}

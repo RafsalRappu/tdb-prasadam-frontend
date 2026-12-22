@@ -62,7 +62,7 @@ describe('Placing the order', () => {
     expect(screen.getByTestId('order-number')).toHaveTextContent('TDB-2000')
     expect(screen.getByText('Main Counter')).toBeInTheDocument()
     expect(screen.getByTestId('order-total')).toHaveTextContent('₹250')
-    expect(screen.getByText('2 × Aravana')).toBeInTheDocument()
+    expect(screen.getByText('2 x Aravana')).toBeInTheDocument()
 
     expect(store.getState().cart.lines).toHaveLength(0)
     expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull()
@@ -103,7 +103,7 @@ describe('Placing the order', () => {
 
     await user.click(placeButton())
 
-    const button = screen.getByRole('button', { name: 'Placing order…' })
+    const button = screen.getByRole('button', { name: 'Placing order...' })
     expect(button).toHaveAttribute('aria-disabled', 'true')
     expect(button).toHaveFocus() // the keyboard stays on the button
     await user.click(button)
