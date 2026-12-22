@@ -1,4 +1,4 @@
-export const ITEMS_PAGE_SIZE = 5
+export const ITEMS_PAGE_SIZE = 6
 const MAX_SEARCH_LENGTH = 40
 const MAX_PAGE = 10_000
 
@@ -9,7 +9,7 @@ export interface ItemsParams {
   page: number
 }
 
-// The URL is typed by people (or edited), so every value is checked and bad ones are ignored.
+// The URL can be edited, so every value is checked and bad ones are ignored.
 export function parseItemsParams(params: URLSearchParams): ItemsParams {
   const templeId = params.get('temple') ?? ''
   const page = Number(params.get('page'))
