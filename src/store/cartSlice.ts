@@ -48,12 +48,13 @@ const cartSlice = createSlice({
       return initialCartState
     },
     /**
-     * Called with the fresh item list of the cart's temple. Drops lines whose item
-     * is gone or inactive and updates prices, so the cart never shows stale data
-     * (for example after a refresh the next day).
+     * Called with the fresh item list of a temple. Drops lines whose item is gone or
+     * inactive and updates prices, so the cart never shows stale data (for example
+     * after a refresh the next day). Ignored when the list is of another temple.
      */
-    syncWithCatalog(state, action: PayloadAction<Item[]>) {
-      const byId = new Map(action.payload.map((item) => [item.id, item]))
+    syncWithCatalog(state, action: PayloadAction<{ templeId: string; items: Item[] }>) {
+      if (state.templeId !== action.payload.templeId) return
+      const byId = new Map(action.payload.items.map((item) => [item.id, item]))
       const kept: CartLine[] = []
       for (const line of state.lines) {
         const item = byId.get(line.itemId)

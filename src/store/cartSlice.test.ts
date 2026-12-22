@@ -63,16 +63,21 @@ describe('cart', () => {
       const state = add(add(add(undefined, aravana), appam), { ...aravana, id: 's-3', name: 'Adirasam' })
       const next = cartReducer(
         state,
-        syncWithCatalog([{ ...aravana, price: 110 }, { ...appam, active: false }]),
+        syncWithCatalog({ templeId: 'sabarimala', items: [{ ...aravana, price: 110 }, { ...appam, active: false }] }),
       )
       expect(next.lines).toEqual([{ itemId: 's-1', name: 'Aravana', unitPrice: 110, quantity: 1 }])
       expect(next.removedNames).toEqual(['Appam', 'Adirasam'])
     })
 
     it('frees the temple when nothing is left', () => {
-      const next = cartReducer(add(undefined, aravana), syncWithCatalog([]))
+      const next = cartReducer(add(undefined, aravana), syncWithCatalog({ templeId: 'sabarimala', items: [] }))
       expect(next.lines).toEqual([])
       expect(next.templeId).toBeNull()
+    })
+
+    it('ignores the item list of another temple', () => {
+      const state = add(undefined, aravana)
+      expect(cartReducer(state, syncWithCatalog({ templeId: 'ettumanoor', items: [] }))).toBe(state)
     })
   })
 })
