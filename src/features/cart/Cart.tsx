@@ -12,11 +12,11 @@ export function Cart() {
   const { lines, removedNames } = useAppSelector((state) => state.cart)
 
   return (
-    <section id="cart" aria-labelledby="cart-heading" className="scroll-mt-4 space-y-3">
-      <h2 id="cart-heading" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-        <CartIcon className="size-6 text-amber-800" />
+    <section aria-labelledby="cart-heading" className="space-y-3">
+      <h1 id="cart-heading" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+        <CartIcon className="size-6 text-brand-700" />
         <span>Your cart{lines.length > 0 && ` (${cartCount(lines)})`}</span>
-      </h2>
+      </h1>
 
       {removedNames.length > 0 && (
         <div role="status" className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-950 ring-1 ring-amber-400">
@@ -40,11 +40,11 @@ export function Cart() {
             ))}
           </ul>
           <p
-            className="flex items-baseline justify-between bg-amber-50 px-4 py-3.5 text-lg font-semibold"
+            className="flex items-baseline justify-between bg-brand-100 px-4 py-3.5 text-lg font-semibold"
             aria-live="polite"
           >
             <span>Total</span>
-            <span data-testid="cart-total" className="text-xl text-amber-950">
+            <span data-testid="cart-total" className="text-xl text-brand-900">
               {formatINR(cartTotal(lines))}
             </span>
           </p>

@@ -1,0 +1,77 @@
+import type { Temple } from '../api'
+import { ErrorState, LoadingState } from '../components/StateMessages'
+import { Button } from '../components/ui/Button'
+import { CartBar } from '../features/cart/CartBar'
+import { clearCart } from '../features/cart/cartSlice'
+import { ItemsList } from '../features/items/ItemsList'
+import { useItemsParams } from '../features/items/useItemsParams'
+import { useTemples } from '../features/temples/queries'
+import { TemplePicker } from '../features/temples/TemplePicker'
+import { viewStatus } from '../lib/queryStatus'
+import { useAppDispatch, useAppSelector } from './hooks'
+
+export function HomePage() {
+  const templesQuery = useTemples()
+  const status = viewStatus(templesQuery)
+  const temples = templesQuery.data
+
+  return (
+    <div className="space-y-6">
+      {status === 'loading' && <LoadingState label="Loading temples…" />}
+      {status === 'error' && (
+        <ErrorState message="We could not load the temples. Please try again." onRetry={() => void templesQuery.refetch()} />
+      )}
+      {status === 'success' && temples && <TempleItems temples={temples} />}
+    </div>
+  )
+}
+
+function TempleItems({ temples }: { temples: Temple[] }) {
+  const dispatch = useAppDispatch()
+  const { templeId: urlTempleId, setTemple } = useItemsParams()
+  const cartTempleId = useAppSelector((state) => state.cart.templeId)
+
+  const isKnown = (id: string | null | undefined): id is string => temples.some((t) => t.id === id)
+  const cartTemple = isKnown(cartTempleId) ? cartTempleId : undefined
+  // the temple in the address; without one, the temple of the saved cart; without a cart, the first temple
+  const wanted = isKnown(urlTempleId) ? urlTempleId : (cartTemple ?? temples[0]?.id)
+
+  if (!wanted) return <p>No temples are available right now.</p>
+
+  // A cart has items of one temple only. When another temple is asked for (the picker or the address),
+  // the items of the cart's temple stay on screen until the devotee decides.
+  const switchingTo = cartTemple && cartTemple !== wanted ? wanted : undefined
+  const templeId = switchingTo ? cartTemple! : wanted
+  const nameOf = (id: string) => temples.find((t) => t.id === id)?.name ?? id
+
+  return (
+    <>
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
+        <TemplePicker temples={temples} value={templeId} onChange={(id) => setTemple(id)} />
+      </div>
+
+      {switchingTo && (
+        <section
+          aria-labelledby="switch-heading"
+          className="space-y-3 rounded-2xl bg-amber-50 p-4 text-amber-950 ring-1 ring-amber-400"
+        >
+          <h2 id="switch-heading" className="font-semibold">
+            Switch to {nameOf(switchingTo)}?
+          </h2>
+          <p>Your cart has items from {nameOf(templeId)}. A cart can have items of one temple only, so it will be emptied.</p>
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={() => dispatch(clearCart())}>Empty cart and switch</Button>
+            <Button variant="secondary" autoFocus onClick={() => setTemple(templeId, { replace: true })}>
+              Keep my cart
+            </Button>
+          </div>
+        </section>
+      )}
+
+      {/* the key gives every temple its own list, so the old temple's page is never shown for the new one */}
+      <ItemsList key={templeId} templeId={templeId} templeName={nameOf(templeId)} />
+
+      <CartBar />
+    </>
+  )
+}
