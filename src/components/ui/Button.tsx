@@ -9,16 +9,16 @@ const base =
 const variants: Record<Variant, string> = {
   primary: 'bg-brand-700 text-white shadow-sm hover:bg-brand-800 focus-visible:outline-brand-700',
   secondary:
-    'bg-white text-stone-900 shadow-sm ring-1 ring-inset ring-stone-400 hover:bg-brand-50 focus-visible:outline-brand-700',
+    'bg-white text-stone-900 shadow-sm ring-1 ring-inset ring-stone-500 hover:bg-brand-50 focus-visible:outline-brand-700',
   ghost: 'text-stone-900 hover:bg-brand-100 focus-visible:outline-brand-700',
   danger: 'bg-red-700 text-white shadow-sm hover:bg-red-800 focus-visible:outline-red-700',
   link: 'text-red-800 underline underline-offset-2 hover:text-red-900 focus-visible:outline-red-700',
 }
 
-// both sizes are at least 40px high, so they are easy to tap on a phone
+// both sizes are at least 44px high and wide, so they are easy to tap on a phone
 const sizes: Record<Size, string> = {
   md: 'min-h-11 px-5 text-base',
-  sm: 'min-h-10 min-w-10 px-3.5 text-sm',
+  sm: 'min-h-11 min-w-11 px-3.5 text-sm',
 }
 
 interface LookOptions {

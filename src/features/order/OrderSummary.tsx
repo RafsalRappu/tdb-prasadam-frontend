@@ -12,7 +12,10 @@ export function OrderSummary({ lines }: { lines: CartLine[] }) {
         <h2 id="summary-heading" className="text-xl font-semibold tracking-tight">
           Order summary
         </h2>
-        <Link to="/cart" className="font-medium text-brand-800 underline underline-offset-2">
+        <Link
+          to="/cart"
+          className="-my-2 -mr-2 inline-flex min-h-11 items-center px-2 font-medium text-brand-800 underline underline-offset-2"
+        >
           Change<span className="sr-only"> items in cart</span>
         </Link>
       </div>

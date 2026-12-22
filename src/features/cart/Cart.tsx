@@ -67,7 +67,7 @@ const CartLineRow = memo(function CartLineRow({ line }: { line: CartLine }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-stone-700">{formatINR(line.unitPrice)} each</span>
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-full bg-white ring-1 ring-stone-400">
+          <div className="flex items-center rounded-full bg-white ring-1 ring-stone-500">
             <Button
               variant="ghost"
               size="sm"
