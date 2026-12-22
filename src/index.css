@@ -2,17 +2,25 @@
 
 /* The colours of the app. To try another theme, only change the values in this block. */
 @theme {
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-300: #5eead4;
-  --color-brand-400: #2dd4bf;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
-  --color-brand-950: #042f2e;
+  /* green: the header, headings, the light tiles (100) and the buttons */
+  --color-brand-50: #f4f8f5;
+  --color-brand-100: #e9f1ec;
+  --color-brand-200: #d2e2d8;
+  --color-brand-300: #a9c7b5;
+  --color-brand-400: #74a68a;
+  --color-brand-500: #428062;
+  --color-brand-600: #2b6a4c;
+  --color-brand-700: #195a3d;
+  --color-brand-800: #0f4731;
+  --color-brand-900: #0c3a2c;
+  --color-brand-950: #082a20;
+
+  /* gold: the line under the header, the main button and the marks that show where you are */
+  --color-gold-300: #f0c768;
+  --color-gold-400: #e9b84a;
+  --color-gold-500: #e3a82b;
+  --color-gold-600: #b8861a;
+  --color-gold-700: #8a6212;
 }
 
 @layer base {
@@ -22,6 +30,6 @@
   }
 
   body {
-    @apply bg-brand-50 text-stone-900 antialiased;
+    @apply bg-white text-stone-900 antialiased;
   }
 }

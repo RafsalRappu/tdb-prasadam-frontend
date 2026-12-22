@@ -15,13 +15,15 @@ function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
-// the brand palette is read from the stylesheet, so a new theme is checked as well
+// the green and the gold are read from the stylesheet, so a new theme is checked as well
 const css = readFileSync('src/index.css', 'utf8') // tests run from the project folder
-const brand = (shade: number): string => {
-  const match = new RegExp(`--color-brand-${shade}:\\s*(#[0-9a-fA-F]{6})`).exec(css)
-  if (!match) throw new Error(`--color-brand-${shade} is missing in index.css`)
+const colour = (name: 'brand' | 'gold', shade: number): string => {
+  const match = new RegExp(`--color-${name}-${shade}:\\s*(#[0-9a-fA-F]{6})`).exec(css)
+  if (!match) throw new Error(`--color-${name}-${shade} is missing in index.css`)
   return match[1]
 }
+const brand = (shade: number) => colour('brand', shade)
+const gold = (shade: number) => colour('gold', shade)
 
 // Tailwind's own colours that the components use
 const WHITE = '#ffffff'
@@ -33,16 +35,18 @@ const RED_800 = '#991b1b' // messages
 describe('Colour contrast (WCAG AA)', () => {
   // [text colour, background, where it is used]
   const text: [string, string, string][] = [
-    [WHITE, brand(700), 'primary button, cart link bar'],
-    [WHITE, brand(800), 'primary button when hovered'],
-    [brand(100), brand(700), 'header text, on the lightest part of the header'],
-    [WHITE, brand(900), 'header title'],
-    [brand(800), brand(100), 'badge: "2 in cart"'],
-    [brand(900), brand(100), 'table header, order total'],
+    [brand(950), gold(500), 'main button (gold) and the cart count in the header'],
+    [brand(950), gold(400), 'main button when hovered'],
+    [WHITE, brand(800), 'Add button and the pressed status button'],
+    [WHITE, brand(900), 'header title, "2 in cart" badge, Add button when hovered'],
+    [brand(100), brand(900), 'header links of the other pages'],
+    [brand(950), WHITE, 'headings, field labels'],
+    [brand(950), brand(100), 'headings and totals on the light green tiles'],
     [brand(800), WHITE, 'links'],
-    [brand(900), WHITE, 'cart count in the header'],
+    [brand(800), brand(100), 'the "Change" link on a tile'],
     [STONE_500, WHITE, 'placeholder text'],
     [STONE_700, WHITE, 'small grey text'],
+    [STONE_700, brand(100), 'small grey text on the light green tiles'],
     [RED_800, WHITE, 'error messages'],
   ]
 
@@ -54,8 +58,10 @@ describe('Colour contrast (WCAG AA)', () => {
   const parts: [string, string, string][] = [
     [STONE_500, WHITE, 'border of fields, selects and secondary buttons'],
     [RED_700, WHITE, 'border of a field with a problem'],
-    [brand(700), WHITE, 'keyboard focus outline and border of a field'],
-    [brand(700), brand(100), 'keyboard focus outline on a coloured background'],
+    [brand(800), WHITE, 'keyboard focus outline and border of a field'],
+    [brand(800), brand(100), 'keyboard focus outline on a light green tile'],
+    [brand(900), WHITE, 'the pressed status button and the page number against the page'],
+    [gold(500), brand(900), 'the gold line under the header and under the page you are on'],
   ]
 
   it.each(parts)('%s on %s (%s) is at least 3 : 1', (foreground, background) => {
