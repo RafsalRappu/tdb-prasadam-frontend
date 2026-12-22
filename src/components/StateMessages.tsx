@@ -7,7 +7,7 @@ export function LoadingState({ label, rows = 4 }: { label: string; rows?: number
     <div role="status" aria-live="polite" className="space-y-2.5">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, n) => (
-        <div key={n} aria-hidden="true" className="h-[4.5rem] rounded-2xl bg-stone-200/80 motion-safe:animate-pulse" />
+        <div key={n} aria-hidden="true" className="h-[4.5rem] rounded-2xl bg-brand-100 motion-safe:animate-pulse" />
       ))}
     </div>
   )
