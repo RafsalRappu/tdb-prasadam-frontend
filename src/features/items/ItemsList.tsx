@@ -1,9 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import type { Item } from '../../api'
-import { useAppDispatch } from '../../app/hooks'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateMessages'
 import { Button } from '../../components/ui/Button'
 import { Field, inputClass } from '../../components/ui/Field'
+import { PlusIcon, SearchIcon } from '../../components/ui/icons'
 import { formatINR } from '../../lib/money'
 import { viewStatus } from '../../lib/queryStatus'
 import { matchesQuery } from '../../lib/search'
@@ -28,22 +29,25 @@ export function ItemsList({ templeId }: ItemsListProps) {
   }, [dispatch, templeId, items])
 
   return (
-    <section aria-labelledby="items-heading" className="space-y-3">
-      <h2 id="items-heading" className="text-lg font-semibold">
+    <section aria-labelledby="items-heading" className="space-y-4">
+      <h2 id="items-heading" className="text-xl font-semibold tracking-tight">
         Prasadam
       </h2>
 
       <Field id="item-search" label="Search items">
         {(control) => (
-          <input
-            {...control}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. Aravana"
-            autoComplete="off"
-            className={inputClass(false)}
-          />
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-stone-500" />
+            <input
+              {...control}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="e.g. Aravana"
+              autoComplete="off"
+              className={`${inputClass(false)} pl-11`}
+            />
+          </div>
         )}
       </Field>
 
@@ -67,7 +71,9 @@ interface ItemRowsProps {
 
 function ItemRows({ items, query, templeId }: ItemRowsProps) {
   const dispatch = useAppDispatch()
+  const cartLines = useAppSelector((state) => state.cart.lines)
   const prefetchCounters = usePrefetchCounters(templeId)
+  const quantityInCart = useMemo(() => new Map(cartLines.map((l) => [l.itemId, l.quantity])), [cartLines])
   const onAdd = useCallback(
     (item: Item) => {
       prefetchCounters()
@@ -93,9 +99,15 @@ function ItemRows({ items, query, templeId }: ItemRowsProps) {
       <p className="sr-only" aria-live="polite">
         {visible.length} {visible.length === 1 ? 'item' : 'items'} shown
       </p>
-      <ul className="divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-300 bg-white">
+      <ul className="space-y-2.5">
         {visible.map((item) => (
-          <ItemRow key={item.id} item={item} onAdd={onAdd} onPrefetch={prefetchCounters} />
+          <ItemRow
+            key={item.id}
+            item={item}
+            inCart={quantityInCart.get(item.id) ?? 0}
+            onAdd={onAdd}
+            onPrefetch={prefetchCounters}
+          />
         ))}
       </ul>
     </>
@@ -104,29 +116,52 @@ function ItemRows({ items, query, templeId }: ItemRowsProps) {
 
 interface ItemRowProps {
   item: Item
+  inCart: number
   onAdd: (item: Item) => void
   onPrefetch: () => void
 }
 
-const ItemRow = memo(function ItemRow({ item, onAdd, onPrefetch }: ItemRowProps) {
+const ItemRow = memo(function ItemRow({ item, inCart, onAdd, onPrefetch }: ItemRowProps) {
   return (
-    <li className="flex items-center justify-between gap-3 px-4 py-3">
-      <span className={`min-w-0 break-words ${item.active ? 'font-medium' : 'text-stone-600'}`}>{item.name}</span>
-      {item.active ? (
-        <span className="flex shrink-0 items-center gap-3">
-          <span>{formatINR(item.price)}</span>
-          <Button
-            size="sm"
-            onClick={() => onAdd(item)}
-            onPointerEnter={onPrefetch}
-            onFocus={onPrefetch}
-            aria-label={`Add ${item.name} to cart`}
-          >
-            Add
-          </Button>
-        </span>
-      ) : (
-        <span className="shrink-0 rounded-full bg-stone-200 px-2.5 py-0.5 text-xs text-stone-800">Not available today</span>
+    <li className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-stone-200">
+      <span
+        aria-hidden="true"
+        className={`grid size-11 shrink-0 place-items-center rounded-full text-lg font-semibold ${
+          item.active ? 'bg-amber-100 text-amber-900' : 'bg-stone-200 text-stone-600'
+        }`}
+      >
+        {item.name.charAt(0)}
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className={`break-words ${item.active ? 'font-semibold' : 'font-medium text-stone-600'}`}>{item.name}</p>
+        {item.active ? (
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-stone-700">
+            <span>{formatINR(item.price)}</span>
+            {inCart > 0 && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+                {inCart} in cart
+              </span>
+            )}
+          </p>
+        ) : (
+          <p className="mt-0.5">
+            <span className="rounded-full bg-stone-200 px-2.5 py-0.5 text-xs text-stone-800">Not available today</span>
+          </p>
+        )}
+      </div>
+
+      {item.active && (
+        <Button
+          size="sm"
+          onClick={() => onAdd(item)}
+          onPointerEnter={onPrefetch}
+          onFocus={onPrefetch}
+          aria-label={`Add ${item.name} to cart`}
+        >
+          <PlusIcon />
+          Add
+        </Button>
       )}
     </li>
   )

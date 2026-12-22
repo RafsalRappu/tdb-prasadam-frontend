@@ -14,8 +14,8 @@ interface FieldProps {
 }
 
 export const inputClass = (invalid: boolean) =>
-  `mt-1 block min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-800 ${
-    invalid ? 'border-red-700' : 'border-stone-500'
+  `block min-h-11 w-full rounded-xl border bg-white px-3.5 py-2 text-base shadow-sm placeholder:text-stone-500 focus-visible:border-amber-800 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber-800/40 ${
+    invalid ? 'border-red-700' : 'border-stone-400'
   }`
 
 // Label + control + error message. The control gets the id and the aria
@@ -27,9 +27,11 @@ export function Field({ id, label, error, children }: FieldProps) {
       <label htmlFor={id} className="block text-sm font-medium text-stone-800">
         {label}
       </label>
-      {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? errorId : undefined })}
+      <div className="mt-1.5">
+        {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? errorId : undefined })}
+      </div>
       {error && (
-        <p id={errorId} className="mt-1 text-sm text-red-800">
+        <p id={errorId} className="mt-1.5 text-sm font-medium text-red-800">
           {error}
         </p>
       )}

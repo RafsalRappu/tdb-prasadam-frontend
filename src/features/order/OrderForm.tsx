@@ -39,9 +39,9 @@ export function OrderForm({ templeId, onSubmit }: OrderFormProps) {
       onSubmit={handleSubmit((values) => onSubmit(values))}
       noValidate
       aria-labelledby="order-form-heading"
-      className="space-y-4 rounded-xl border border-stone-300 bg-white p-4"
+      className="space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-5"
     >
-      <h2 id="order-form-heading" className="text-lg font-semibold">
+      <h2 id="order-form-heading" className="text-xl font-semibold tracking-tight">
         Collection details
       </h2>
 
@@ -93,7 +93,7 @@ export function OrderForm({ templeId, onSubmit }: OrderFormProps) {
               onRetry={() => void countersQuery.refetch()}
             />
           ) : (
-            <div role="status" className="mt-1 h-11 motion-safe:animate-pulse rounded-lg bg-stone-200">
+            <div role="status" className="mt-1.5 h-11 rounded-xl bg-stone-200 motion-safe:animate-pulse">
               <span className="sr-only">Loading counters…</span>
             </div>
           )}
@@ -113,7 +113,7 @@ export function OrderForm({ templeId, onSubmit }: OrderFormProps) {
         )}
       </Field>
 
-      <Button type="submit" className="w-full">
+      <Button type="submit" className="w-full text-lg">
         Place order
       </Button>
     </form>

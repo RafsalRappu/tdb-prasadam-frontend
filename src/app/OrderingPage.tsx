@@ -68,12 +68,14 @@ function TempleOrdering({ temples, templeId, onTempleChange }: TempleOrderingPro
 
   return (
     <>
-      <TemplePicker temples={temples} value={templeId} onChange={handleTempleChange} />
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
+        <TemplePicker temples={temples} value={templeId} onChange={handleTempleChange} />
+      </div>
 
       {pendingTemple && (
         <section
           aria-labelledby="switch-heading"
-          className="space-y-3 rounded-xl border border-amber-400 bg-amber-50 p-4 text-amber-950"
+          className="space-y-3 rounded-2xl bg-amber-50 p-4 text-amber-950 ring-1 ring-amber-400"
         >
           <h2 id="switch-heading" className="font-semibold">
             Switch to {nameOf(pendingTemple)}?
@@ -88,7 +90,7 @@ function TempleOrdering({ temples, templeId, onTempleChange }: TempleOrderingPro
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         {/* the key clears the search box when the temple changes */}
         <ItemsList key={templeId} templeId={templeId} />
         <div className="space-y-6 lg:sticky lg:top-4">
