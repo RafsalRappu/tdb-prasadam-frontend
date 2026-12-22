@@ -36,6 +36,9 @@ export function AppLayout() {
                 <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-brand-900">{count}</span>
               )}
             </NavLink>
+            <NavLink to="/orders" className={linkClass}>
+              Order list
+            </NavLink>
           </nav>
           <p className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">TDB Prasadam Pre-order</p>
           <p className="mt-1.5 max-w-xl text-brand-100">
