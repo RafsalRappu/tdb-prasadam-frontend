@@ -11,8 +11,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
-    // every test file gets a fresh environment. Without it, vi.restoreAllMocks()
-    // in one file can remove the jest-dom matchers for the next file in the worker
+    // each test file runs on its own
     isolate: true,
   },
 })
