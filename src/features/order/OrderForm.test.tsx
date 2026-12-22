@@ -148,7 +148,7 @@ describe('Order form', () => {
     await user.type(screen.getByLabelText('Mobile number'), '9876543210')
     await user.selectOptions(screen.getByLabelText('Collection counter'), 'sabarimala-main')
 
-    const button = screen.getByRole('button', { name: 'Placing order…' })
+    const button = screen.getByRole('button', { name: 'Placing order...' })
     expect(button).toHaveAttribute('aria-disabled', 'true')
     await user.click(button)
 

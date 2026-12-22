@@ -23,7 +23,7 @@ export const MAX_QUANTITY_PER_ITEM = 20
 export const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 
-// --- in-memory "database" -------------------------------------------------
+// in-memory data
 let orders: Order[] = buildSeedOrders()
 let nextOrderSeq = 2000
 const ordersByIdempotencyKey = new Map<string, Order>()
@@ -35,7 +35,7 @@ export function resetMockData(): void {
   ordersByIdempotencyKey.clear()
 }
 
-// Cuts one page out of a list. A page number that is too high or too low gives the closest real page.
+// Cuts one page out of a list. A page number out of range gives the closest page.
 function paginate<T>(list: T[], { page, pageSize }: { page?: number; pageSize?: number }): Page<T> {
   const size = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.floor(pageSize ?? DEFAULT_PAGE_SIZE) || DEFAULT_PAGE_SIZE))
   const totalPages = Math.max(1, Math.ceil(list.length / size))
@@ -49,13 +49,12 @@ function paginate<T>(list: T[], { page, pageSize }: { page?: number; pageSize?: 
   }
 }
 
-// --- reads ---------------------------------------------------------------
+// reads
 export function getTemples(): Promise<Temple[]> {
   return simulateNetwork(() => temples)
 }
 
-// Changed from the first version of the brief: it now takes a query and returns one page,
-// so the list can be searched and paged on the server.
+// Takes a query and returns one page, so the list is searched and paged on the server.
 export function getItems(templeId: string, query: ItemsQuery = {}): Promise<Page<Item>> {
   return simulateNetwork(() => {
     const wanted = query.ids ? new Set(query.ids) : undefined
@@ -89,7 +88,7 @@ export function getOrders(query: OrdersQuery = {}): Promise<Page<Order>> {
   })
 }
 
-// --- writes --------------------------------------------------------------
+// writes
 export function createOrder(request: CreateOrderRequest): Promise<Order> {
   return simulateNetwork(() => {
     const key = request.idempotencyKey
@@ -116,7 +115,7 @@ export function createOrder(request: CreateOrderRequest): Promise<Order> {
       if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY_PER_ITEM) {
         throw new ApiError('VALIDATION', `Quantity of ${item.name} must be between 1 and ${MAX_QUANTITY_PER_ITEM}.`)
       }
-      // Price is taken from the server's item, never trusted from the client.
+      // the price comes from the server's item, not from the client
       return { itemId: item.id, name: item.name, unitPrice: item.price, quantity }
     })
 
@@ -146,7 +145,7 @@ export function cancelOrder(orderId: string): Promise<Order> {
   return simulateNetwork(() => {
     const order = orders.find((o) => o.id === orderId)
     if (!order) throw new ApiError('NOT_FOUND', 'Order not found.')
-    // Cancelling twice is harmless; a collected order cannot be cancelled.
+    // cancelling twice is fine, a collected order cannot be cancelled
     if (order.status === 'COLLECTED') {
       throw new ApiError('CONFLICT', 'This order has already been collected and cannot be cancelled.')
     }

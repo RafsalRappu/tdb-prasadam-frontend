@@ -1,7 +1,7 @@
-/** Money is always stored as whole rupees (integer), never floats. */
+/** Money is whole rupees (an integer). */
 export type Rupees = number
 
-/** Calendar date as `YYYY-MM-DD` in the temple's (local) time zone. */
+/** A date as `YYYY-MM-DD`, local time. */
 export type ISODate = string
 
 export interface Temple {
@@ -36,7 +36,7 @@ export interface OrderLine {
 
 export interface Order {
   id: string
-  /** Human friendly number shown to devotees and read out at the counter. */
+  /** The number shown to the devotee and read out at the counter. */
   orderNumber: string
   templeId: string
   counterId: string
@@ -58,10 +58,7 @@ export interface CreateOrderRequest {
   phone: string
   collectionDate: ISODate
   lines: { itemId: string; quantity: number }[]
-  /**
-   * Added to the original signature. Sending the same key twice returns the
-   * order that was created the first time instead of creating a second one.
-   */
+  /** Sending the same key twice gives back the first order instead of making a second one. */
   idempotencyKey?: string
 }
 

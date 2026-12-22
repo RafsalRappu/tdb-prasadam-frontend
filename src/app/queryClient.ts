@@ -3,8 +3,8 @@ import { ApiError } from '../api'
 
 const MAX_RETRIES = 2
 
-// Only network errors are worth retrying. A validation or "not found" error
-// would fail the same way again, so show it straight away.
+// Only network errors are retried. Other errors would fail the same way again,
+// so they show at once.
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError && error.code !== 'NETWORK') return false
   return failureCount < MAX_RETRIES

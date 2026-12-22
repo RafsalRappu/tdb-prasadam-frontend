@@ -223,7 +223,7 @@ describe('Cart bar and cart link', () => {
 
     const link = screen.getByRole('link', { name: 'View cart' })
     expect(link).toHaveAttribute('href', '/cart')
-    expect(link.parentElement).toHaveTextContent('2 items · ₹150')
+    expect(link.parentElement).toHaveTextContent('2 items - ₹150')
     expect(screen.getByRole('link', { name: 'Cart 2 items' })).toHaveAttribute('href', '/cart')
   })
 })
