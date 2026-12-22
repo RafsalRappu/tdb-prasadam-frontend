@@ -106,6 +106,35 @@ describe('Order form', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ collectionDate: tomorrow }))
   })
 
+  it('shows why the last try failed, next to the button, and nothing when there was no failure', async () => {
+    const first = render(<OrderForm templeId="sabarimala" onSubmit={vi.fn()} />)
+    await screen.findByLabelText('Collection counter')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    first.unmount()
+
+    render(<OrderForm templeId="sabarimala" onSubmit={vi.fn()} error="We could not place your order." />)
+    await screen.findByLabelText('Collection counter')
+
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not place your order.')
+    expect(screen.getByRole('button', { name: 'Place order' })).not.toHaveAttribute('aria-disabled')
+  })
+
+  it('waits while the order is sent: the button says so and a tap sends nothing', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<OrderForm templeId="sabarimala" onSubmit={onSubmit} pending />)
+    await screen.findByLabelText('Collection counter')
+    await user.type(screen.getByLabelText('Your name'), 'Rafsal')
+    await user.type(screen.getByLabelText('Mobile number'), '9876543210')
+    await user.selectOptions(screen.getByLabelText('Collection counter'), 'sabarimala-main')
+
+    const button = screen.getByRole('button', { name: 'Placing order…' })
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    await user.click(button)
+
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   it('shows an error with retry when the counters cannot be loaded', async () => {
     const user = userEvent.setup()
     configureMockApi({ failureRate: 1 })
