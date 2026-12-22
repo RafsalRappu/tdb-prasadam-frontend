@@ -1,8 +1,10 @@
-import { useCallback, useMemo, useState } from 'react'
-import { getItems, type Item } from '../api'
-import { useAsync } from '../hooks/useAsync'
+import { useEffect, useMemo, useState } from 'react'
+import { type Item } from '../api'
+import { useItems, viewStatus } from '../api/queries'
 import { formatINR } from '../lib/money'
 import { matchesQuery } from '../lib/search'
+import { addItem, syncWithCatalog } from '../store/cartSlice'
+import { useAppDispatch } from '../store/hooks'
 import { EmptyState, ErrorState, LoadingState } from './StateMessages'
 
 interface ItemsListProps {
@@ -10,9 +12,16 @@ interface ItemsListProps {
 }
 
 export function ItemsList({ templeId }: ItemsListProps) {
-  const load = useCallback(() => getItems(templeId), [templeId])
-  const { state, retry } = useAsync(load)
+  const itemsQuery = useItems(templeId)
+  const dispatch = useAppDispatch()
   const [query, setQuery] = useState('')
+  const status = viewStatus(itemsQuery)
+  const items = itemsQuery.data
+
+  // Keep the cart in line with what is really on sale (prices, items made inactive).
+  useEffect(() => {
+    if (items) dispatch(syncWithCatalog({ templeId, items }))
+  }, [dispatch, templeId, items])
 
   return (
     <section aria-labelledby="items-heading" className="space-y-3">
@@ -35,16 +44,20 @@ export function ItemsList({ templeId }: ItemsListProps) {
         />
       </div>
 
-      {state.status === 'loading' && <LoadingState label="Loading prasadam items…" />}
-      {state.status === 'error' && (
-        <ErrorState message="We could not load the prasadam items. Please try again." onRetry={retry} />
+      {status === 'loading' && <LoadingState label="Loading prasadam items…" />}
+      {status === 'error' && (
+        <ErrorState
+          message="We could not load the prasadam items. Please try again."
+          onRetry={() => void itemsQuery.refetch()}
+        />
       )}
-      {state.status === 'success' && <ItemRows items={state.data} query={query} />}
+      {status === 'success' && items && <ItemRows items={items} query={query} />}
     </section>
   )
 }
 
 function ItemRows({ items, query }: { items: Item[]; query: string }) {
+  const dispatch = useAppDispatch()
   const visible = useMemo(
     () =>
       items
@@ -67,7 +80,17 @@ function ItemRows({ items, query }: { items: Item[]; query: string }) {
           <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
             <span className={item.active ? 'font-medium' : 'text-stone-600'}>{item.name}</span>
             {item.active ? (
-              <span>{formatINR(item.price)}</span>
+              <span className="flex items-center gap-3">
+                <span>{formatINR(item.price)}</span>
+                <button
+                  type="button"
+                  onClick={() => dispatch(addItem(item))}
+                  aria-label={`Add ${item.name} to cart`}
+                  className="rounded-md bg-amber-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+                >
+                  Add
+                </button>
+              </span>
             ) : (
               <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-800">Not available today</span>
             )}
