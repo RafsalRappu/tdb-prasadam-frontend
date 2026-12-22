@@ -2,9 +2,11 @@ import { useTemples } from '../features/temples/queries'
 import { LinkButton } from '../components/ui/LinkButton'
 import { Cart } from '../features/cart/Cart'
 import { useCartSync } from '../features/cart/useCartSync'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useAppSelector } from './hooks'
 
 export function CartPage() {
+  useDocumentTitle('Your cart')
   useCartSync()
   const { templeId, lines } = useAppSelector((state) => state.cart)
   const templeName = useTemples().data?.find((t) => t.id === templeId)?.name

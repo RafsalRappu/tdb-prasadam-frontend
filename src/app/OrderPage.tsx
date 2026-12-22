@@ -8,11 +8,13 @@ import { OrderForm } from '../features/order/OrderForm'
 import type { OrderFormValues } from '../features/order/orderSchema'
 import { OrderSummary } from '../features/order/OrderSummary'
 import { usePlaceOrder } from '../features/order/queries'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useAppSelector } from './hooks'
 
 const NETWORK_FAILURE = 'We could not place your order. Your cart and details are still here, so please try again.'
 
 export function OrderPage() {
+  useDocumentTitle('Your order')
   useCartSync()
   const navigate = useNavigate()
   const { templeId, lines } = useAppSelector((state) => state.cart)

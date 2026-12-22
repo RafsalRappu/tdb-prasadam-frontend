@@ -16,6 +16,11 @@
 }
 
 @layer base {
+  /* the bar at the bottom of the items page must not cover the item that has the keyboard focus */
+  html {
+    scroll-padding-bottom: 7rem;
+  }
+
   body {
     @apply bg-brand-50 text-stone-900 antialiased;
   }

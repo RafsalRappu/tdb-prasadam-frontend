@@ -26,11 +26,7 @@ export function ItemsList({ templeId, templeName }: ItemsListProps) {
   }, [data, isPlaceholder, page, setPage])
 
   return (
-    <section aria-labelledby="items-heading" aria-busy={itemsQuery.isFetching} className="space-y-4">
-      <h1 id="items-heading" className="text-xl font-semibold tracking-tight">
-        Prasadam
-      </h1>
-
+    <section aria-label="Prasadam items" aria-busy={itemsQuery.isFetching} className="space-y-4">
       <ItemSearch value={search} onSearch={setSearch} />
 
       {status === 'loading' && <LoadingState label="Loading prasadam items…" rows={5} />}

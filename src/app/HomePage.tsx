@@ -8,15 +8,19 @@ import { useItemsParams } from '../features/items/useItemsParams'
 import { useTemples } from '../features/temples/queries'
 import { TemplePicker } from '../features/temples/TemplePicker'
 import { viewStatus } from '../lib/queryStatus'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useAppDispatch, useAppSelector } from './hooks'
 
 export function HomePage() {
+  useDocumentTitle('Prasadam')
   const templesQuery = useTemples()
   const status = viewStatus(templesQuery)
   const temples = templesQuery.data
 
   return (
     <div className="space-y-6">
+      {/* shown at once, so a page change can move the keyboard focus here before the temples are loaded */}
+      <h1 className="text-2xl font-semibold tracking-tight">Prasadam</h1>
       {status === 'loading' && <LoadingState label="Loading temples…" />}
       {status === 'error' && (
         <ErrorState message="We could not load the temples. Please try again." onRetry={() => void templesQuery.refetch()} />

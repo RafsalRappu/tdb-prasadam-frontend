@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import type { Order } from '../api'
 import { LinkButton } from '../components/ui/LinkButton'
 import { formatDate } from '../lib/date'
 import { formatINR } from '../lib/money'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 // The order comes with the page change (it is kept by the browser, so a refresh shows it again).
 // The address can be typed or edited by anyone, so what is in it is checked before it is shown.
@@ -27,10 +27,7 @@ function isOrder(value: unknown): value is Order {
 export function OrderConfirmedPage() {
   const { state } = useLocation()
   const order: Order | undefined = isOrder(state?.order) ? state.order : undefined
-  const heading = useRef<HTMLHeadingElement>(null)
-
-  // moves a screen reader and the keyboard to the news, because the page has just changed
-  useEffect(() => heading.current?.focus(), [order])
+  useDocumentTitle('Your order is placed')
 
   // opened by hand, without placing an order
   if (!order) return <Navigate to="/" replace />
@@ -42,12 +39,7 @@ export function OrderConfirmedPage() {
         className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-300 sm:p-6"
       >
         <div>
-          <h1
-            id="confirmed-heading"
-            ref={heading}
-            tabIndex={-1}
-            className="text-2xl font-bold tracking-tight text-brand-900 outline-none"
-          >
+          <h1 id="confirmed-heading" className="text-2xl font-bold tracking-tight text-brand-900">
             Your order is placed
           </h1>
           <p className="mt-1 text-stone-700">

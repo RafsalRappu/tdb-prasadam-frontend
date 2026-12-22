@@ -87,6 +87,23 @@ describe('Routes', () => {
     expect(router.state.location.pathname).toBe('/orders')
   })
 
+  it('names every page in the title of the tab, and moves the focus to the heading when the page changes', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const heading = await screen.findByRole('heading', { name: 'Prasadam' })
+    expect(document.title).toBe('Prasadam · TDB Prasadam Pre-order')
+    // when the app opens the first Tab must still reach the "Skip to content" link
+    expect(heading).not.toHaveFocus()
+
+    await user.click(screen.getByRole('link', { name: 'Cart' }))
+    expect(await screen.findByRole('heading', { name: /your cart/i })).toHaveFocus()
+    expect(document.title).toBe('Your cart · TDB Prasadam Pre-order')
+
+    await user.click(screen.getByRole('link', { name: 'Order list' }))
+    expect(await screen.findByRole('heading', { name: 'Order list' })).toHaveFocus()
+    expect(document.title).toBe('Order list · TDB Prasadam Pre-order')
+  })
+
   it('shows a page not found message for an unknown address, with a way back', async () => {
     renderApp('/nothing-here')
 

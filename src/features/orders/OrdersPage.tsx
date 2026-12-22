@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Field, inputClass } from '../../components/ui/Field'
 import { Pagination } from '../../components/ui/Pagination'
 import { useDebouncedValue } from '../../lib/useDebouncedValue'
+import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { viewStatus } from '../../lib/queryStatus'
 import { useTemples } from '../temples/queries'
 import { OrdersTable } from './OrdersTable'
@@ -16,6 +17,7 @@ import { useOrdersFilters } from './useOrdersFilters'
 const STATUS_LABEL = { PLACED: 'Placed', COLLECTED: 'Collected', CANCELLED: 'Cancelled' } as const
 
 export function OrdersPage() {
+  useDocumentTitle('Order list')
   const { filters, setFilters, setPage, clearFilters } = useOrdersFilters()
   const ordersQuery = useOrders(filters)
   const templesQuery = useTemples()
