@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link'
 type Size = 'md' | 'sm'
@@ -33,7 +33,8 @@ export function buttonClass({ variant = 'primary', size = 'md', pill = false }: 
   return `${base} ${shape} ${variants[variant]} ${sizes[size]}`
 }
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, LookOptions {}
+// ComponentProps also has `ref`, so a parent can focus the button
+interface ButtonProps extends ComponentProps<'button'>, LookOptions {}
 
 export function Button({ variant, size, pill, type = 'button', className = '', ...props }: ButtonProps) {
   return <button type={type} className={`${buttonClass({ variant, size, pill })} ${className}`} {...props} />

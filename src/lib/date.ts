@@ -12,6 +12,14 @@ export function todayISO(now: Date = new Date()): ISODate {
   return toISODate(now)
 }
 
+// true for a real calendar day written as YYYY-MM-DD (so not 2026-02-30)
+export function isISODate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return false
+  const [, y, m, d] = match.map(Number)
+  return toISODate(new Date(y, m - 1, d)) === value
+}
+
 export function addDays(date: ISODate, days: number): ISODate {
   const [y, m, d] = date.split('-').map(Number)
   return toISODate(new Date(y, m - 1, d + days))

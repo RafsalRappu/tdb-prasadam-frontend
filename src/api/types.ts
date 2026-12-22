@@ -36,7 +36,7 @@ export interface OrderLine {
 
 export interface Order {
   id: string
-  /** Human friendly number shown to devotees and counter staff. */
+  /** Human friendly number shown to devotees and read out at the counter. */
   orderNumber: string
   templeId: string
   counterId: string
