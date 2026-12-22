@@ -1,4 +1,5 @@
 import { todayISO } from '../lib/date'
+import { matchesQuery } from '../lib/search'
 import { simulateNetwork } from './network'
 import { buildSeedOrders, counters, items, temples } from './seed'
 import {
@@ -6,6 +7,7 @@ import {
   type Counter,
   type CreateOrderRequest,
   type Item,
+  type ItemsQuery,
   type Order,
   type OrdersQuery,
   type Page,
@@ -19,6 +21,7 @@ export { configureMockApi, resetMockApiConfig } from './network'
 export const PHONE_PATTERN = /^[6-9]\d{9}$/
 export const MAX_QUANTITY_PER_ITEM = 20
 export const DEFAULT_PAGE_SIZE = 10
+const MAX_PAGE_SIZE = 100
 
 // --- in-memory "database" -------------------------------------------------
 let orders: Order[] = buildSeedOrders()
@@ -32,13 +35,38 @@ export function resetMockData(): void {
   ordersByIdempotencyKey.clear()
 }
 
+// Cuts one page out of a list. A page number that is too high or too low gives the closest real page.
+function paginate<T>(list: T[], { page, pageSize }: { page?: number; pageSize?: number }): Page<T> {
+  const size = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.floor(pageSize ?? DEFAULT_PAGE_SIZE) || DEFAULT_PAGE_SIZE))
+  const totalPages = Math.max(1, Math.ceil(list.length / size))
+  const current = Math.min(Math.max(1, Math.floor(page ?? 1) || 1), totalPages)
+  return {
+    items: list.slice((current - 1) * size, current * size),
+    total: list.length,
+    page: current,
+    pageSize: size,
+    totalPages,
+  }
+}
+
 // --- reads ---------------------------------------------------------------
 export function getTemples(): Promise<Temple[]> {
   return simulateNetwork(() => temples)
 }
 
-export function getItems(templeId: string): Promise<Item[]> {
-  return simulateNetwork(() => items.filter((it) => it.templeId === templeId))
+// Changed from the first version of the brief: it now takes a query and returns one page,
+// so the list can be searched and paged on the server.
+export function getItems(templeId: string, query: ItemsQuery = {}): Promise<Page<Item>> {
+  return simulateNetwork(() => {
+    const wanted = query.ids ? new Set(query.ids) : undefined
+    const matches = items
+      .filter((it) => it.templeId === templeId)
+      .filter((it) => !wanted || wanted.has(it.id))
+      .filter((it) => matchesQuery(it.name, query.search ?? ''))
+      // items that can be ordered first, the others at the end
+      .sort((a, b) => Number(b.active) - Number(a.active))
+    return paginate(matches, query)
+  })
 }
 
 export function getCounters(templeId: string): Promise<Counter[]> {
@@ -47,7 +75,6 @@ export function getCounters(templeId: string): Promise<Counter[]> {
 
 export function getOrders(query: OrdersQuery = {}): Promise<Page<Order>> {
   return simulateNetwork(() => {
-    const pageSize = Math.max(1, query.pageSize ?? DEFAULT_PAGE_SIZE)
     const phoneDigits = (query.phone ?? '').replace(/\D/g, '')
 
     const matches = orders
@@ -58,17 +85,7 @@ export function getOrders(query: OrdersQuery = {}): Promise<Page<Order>> {
       // Newest orders first.
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.orderNumber.localeCompare(a.orderNumber))
 
-    const totalPages = Math.max(1, Math.ceil(matches.length / pageSize))
-    // Clamp so a stale page number (e.g. from the URL) still returns a valid page.
-    const page = Math.min(Math.max(1, query.page ?? 1), totalPages)
-
-    return {
-      items: matches.slice((page - 1) * pageSize, page * pageSize),
-      total: matches.length,
-      page,
-      pageSize,
-      totalPages,
-    }
+    return paginate(matches, query)
   })
 }
 
