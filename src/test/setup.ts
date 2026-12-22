@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 
-// The cart is saved in localStorage; every test starts with a clean one.
+// the cart lives in localStorage, so start every test with it empty
 beforeEach(() => {
   window.localStorage.clear()
 })

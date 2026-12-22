@@ -8,7 +8,7 @@ import { createAppStore } from '../app/store'
 /** Renders with a fresh Redux store and React Query cache, like main.tsx does. */
 export function renderWithProviders(ui: ReactElement) {
   const store = createAppStore()
-  const queryClient = createQueryClient()
+  const queryClient = createQueryClient({ retries: false })
   const result = render(
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
