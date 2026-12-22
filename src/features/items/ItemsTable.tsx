@@ -1,6 +1,6 @@
-import { memo, useCallback, useMemo } from 'react'
-import type { Item } from '../../api'
-import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { memo, useCallback, useMemo, useState } from 'react'
+import { MAX_QUANTITY_PER_ITEM, type Item } from '../../api'
+import { useAppDispatch, useAppSelector, useAppStore } from '../../app/hooks'
 import { Button } from '../../components/ui/Button'
 import { PlusIcon } from '../../components/ui/icons'
 import { formatINR } from '../../lib/money'
@@ -15,47 +15,61 @@ interface ItemsTableProps {
 
 export function ItemsTable({ items, templeId, templeName }: ItemsTableProps) {
   const dispatch = useAppDispatch()
+  const store = useAppStore()
   const cartLines = useAppSelector((state) => state.cart.lines)
+  // Said to screen readers after "Add", because nothing else on the page tells them it worked
+  const [announcement, setAnnouncement] = useState('')
   const prefetchCounters = usePrefetchCounters(templeId)
   const quantityInCart = useMemo(() => new Map(cartLines.map((l) => [l.itemId, l.quantity])), [cartLines])
   const onAdd = useCallback(
     (item: Item) => {
       prefetchCounters()
+      const before = store.getState().cart.lines.find((line) => line.itemId === item.id)?.quantity ?? 0
       dispatch(addItem(item))
+      setAnnouncement(
+        before >= MAX_QUANTITY_PER_ITEM
+          ? `${item.name}: you can order at most ${MAX_QUANTITY_PER_ITEM}.`
+          : `${item.name} added to the cart. ${before + 1} in the cart.`,
+      )
     },
-    [dispatch, prefetchCounters],
+    [dispatch, store, prefetchCounters],
   )
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200">
-      <table className="w-full text-left">
-        <caption className="sr-only">Prasadam of {templeName}</caption>
-        <thead className="bg-brand-100 text-sm text-brand-900">
-          <tr>
-            <th scope="col" className="px-3 py-2.5 font-semibold sm:px-4">
-              Item
-            </th>
-            <th scope="col" className="px-2 py-2.5 text-right font-semibold sm:px-4">
-              Price
-            </th>
-            <th scope="col" className="py-2.5 pl-2 pr-3 sm:px-4">
-              <span className="sr-only">Add to cart</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-stone-200">
-          {items.map((item) => (
-            <ItemRow
-              key={item.id}
-              item={item}
-              inCart={quantityInCart.get(item.id) ?? 0}
-              onAdd={onAdd}
-              onPrefetch={prefetchCounters}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200">
+        <table className="w-full text-left">
+          <caption className="sr-only">Prasadam of {templeName}</caption>
+          <thead className="bg-brand-100 text-sm text-brand-900">
+            <tr>
+              <th scope="col" className="px-3 py-2.5 font-semibold sm:px-4">
+                Item
+              </th>
+              <th scope="col" className="px-2 py-2.5 text-right font-semibold sm:px-4">
+                Price
+              </th>
+              <th scope="col" className="py-2.5 pl-2 pr-3 sm:px-4">
+                <span className="sr-only">Add to cart</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-200">
+            {items.map((item) => (
+              <ItemRow
+                key={item.id}
+                item={item}
+                inCart={quantityInCart.get(item.id) ?? 0}
+                onAdd={onAdd}
+                onPrefetch={prefetchCounters}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
+    </>
   )
 }
 

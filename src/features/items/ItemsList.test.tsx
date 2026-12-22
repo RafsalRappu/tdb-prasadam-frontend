@@ -67,6 +67,26 @@ describe('Items table', () => {
     expect(names().at(-1)).toBe('Ela Ada')
   })
 
+  it('tells screen readers what was added to the cart, and when no more can be added', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(
+      'tdb-prasadam-cart-v1',
+      JSON.stringify({
+        templeId: 'sabarimala',
+        lines: [{ itemId: 'sabarimala-item-2', name: 'Appam', unitPrice: 50, quantity: 20 }],
+      }),
+    )
+    renderApp()
+    await screen.findByText('Aravana')
+
+    await user.click(screen.getByRole('button', { name: 'Add Aravana to cart' }))
+    const added = screen.getByText('Aravana added to the cart. 1 in the cart.')
+    expect(added).toHaveAttribute('aria-live', 'polite')
+
+    await user.click(screen.getByRole('button', { name: 'Add Appam to cart' }))
+    expect(screen.getByText('Appam: you can order at most 20.')).toBeInTheDocument()
+  })
+
   it('loads the items of another temple when the temple changes', async () => {
     const user = userEvent.setup()
     const { router } = renderApp()
