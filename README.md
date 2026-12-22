@@ -50,6 +50,17 @@ The order list shows the orders, newest first, with the collection date, devotee
 - On a phone every order is a card, on a bigger screen it is a table row.
 - There is no sign-in. The brief does not ask for one and there is no backend to check it, so a PIN inside the browser would only look like protection. A real version puts this page and the order calls behind a server-side login.
 
+## Phones and accessibility
+
+- **Phones:** every page fits a 360 px wide screen (and 320 px) without sideways scrolling. The items are a table with three columns and the name wraps. The order list is a stack of cards on a phone and a table on a bigger screen. Buttons, the links in the header and the other stand-alone links are at least 44 px high.
+- **Keyboard:** the whole flow works with the keyboard only. The first Tab stop is "Skip to content". When the page changes, the focus moves to the heading of the new page and the title of the tab changes, so a screen reader says where the devotee is. Every control shows a focus ring. The confirm dialog keeps the focus inside, Escape closes it, and the focus goes back to the button that opened it.
+- **Forms:** every field has a label (`<label for>`), and the required ones say so to screen readers. A message for a field is connected to it (`aria-describedby`), marked `aria-invalid` and announced when it shows up. After "Place order" with a problem, the first field with a problem gets the focus. The form's own error and the loading states are announced too.
+- **Screen readers:** pressing "Add" says what was added and how many are in the cart. The number of items shown, the cart total and the order list status are live regions. The tables have a caption, column headers and row headers.
+- **Colours:** text is at least 4.5 : 1 and the edges of fields and buttons at least 3 : 1. The pairs are checked in `src/theme.test.ts`, which reads the palette from `src/index.css`. Status never depends on colour alone, each badge has its word.
+- **Motion:** loading shimmer and transitions are off for people who ask for less motion.
+
+Keyboard walkthrough of an order (26 Tab presses): Tab to "Add Aravana to cart", Enter, Space (2 in the cart) → Tab to "Add Appam to cart", Enter → Tab to "View cart", Enter (the cart opens, focus is on its heading) → Tab to "Continue to collection details", Enter → Tab to "Your name" and type, Tab to "Mobile number" and type, Tab to "Collection counter" and choose with the arrow keys, Tab through the date, Tab to "Place order", Enter. The confirmation opens with the focus on its heading. `src/app/keyboardFlow.test.tsx` does the same in a test.
+
 ## Run the app
 
 ```bash
@@ -72,5 +83,5 @@ npm run build      # type-check (tsc, strict) + production build
 | P1 - Items list | [#1](https://github.com/RafsalRappu/tdb-prasadam-frontend/pull/1) |
 | P2 - Cart and order form | [#2](https://github.com/RafsalRappu/tdb-prasadam-frontend/pull/2) |
 | P3 - Order confirmation | [#3](https://github.com/RafsalRappu/tdb-prasadam-frontend/pull/3) |
-| P4 - Orders list | _pending_ |
+| P4 - Orders list | [#4](https://github.com/RafsalRappu/tdb-prasadam-frontend/pull/4) |
 | P5 - Mobile and accessibility | _pending_ |
