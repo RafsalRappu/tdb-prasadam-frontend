@@ -284,3 +284,19 @@ describe('Order form', () => {
     expect(await screen.findByLabelText('Collection counter')).toBeInTheDocument()
   })
 })
+
+describe('Cart bar (phones)', () => {
+  it('shows the item count and total with a link to the cart, only when there is something in the cart', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('Aravana')
+    expect(screen.queryByRole('link', { name: 'View cart' })).not.toBeInTheDocument()
+
+    await addToCart(user, 'Aravana')
+    await addToCart(user, 'Appam')
+
+    const link = screen.getByRole('link', { name: 'View cart' })
+    expect(link).toHaveAttribute('href', '#cart')
+    expect(link.parentElement).toHaveTextContent('2 items · ₹150')
+  })
+})
