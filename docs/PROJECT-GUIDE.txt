@@ -1,0 +1,565 @@
+TDB PRASADAM PRE-ORDER - PROJECT GUIDE
+======================================
+
+This is a reference for the whole project. It tells you what the app does, how it is put
+together, where things live, and what is not done yet. You can read it top to bottom or
+jump to the part you need.
+
+Contents
+  1.  What the app is
+  2.  How to run it
+  3.  The tools used and why
+  4.  Folder and file map
+  5.  The fake server (mock API)
+  6.  The pages
+  7.  The cart
+  8.  Placing an order, step by step
+  9.  The order form and its rules
+  10. What goes in the web address
+  11. Loading, caching and retries
+  12. When something goes wrong
+  13. Phones and accessibility
+  14. Tests
+  15. Pull requests
+  16. Where to change things
+  17. Things that are not done yet
+  18. Common questions
+  19. Small glossary
+
+
+1. WHAT THE APP IS
+------------------
+
+A devotee opens the app, picks a temple, adds prasadam (the food offering) to a cart, and
+fills in a short form: name, mobile number, the counter where they will collect it, and the
+date. After they place the order they get an order number. They show that number at the
+counter and collect the prasadam.
+
+There is also an order list page. Staff can use it to find an order (by date, status, temple
+or phone number) and cancel it.
+
+There are two temples in the sample data: Sabarimala and Ettumanoor.
+
+This project is the frontend only. There is no real server. A fake one inside the app stands
+in for it (see section 5).
+
+
+2. HOW TO RUN IT
+----------------
+
+  npm install          install the packages (first time only)
+  npm run dev          start the app, then open http://localhost:5173
+  npm test             run all tests once
+  npm run test:watch   run tests again every time a file changes
+  npm run build        check the types (strict) and make the production build
+  npm run lint         run the linter (oxlint)
+  npm run preview      serve the production build locally
+
+At the last check, 19 test files with 172 tests all passed.
+
+
+3. THE TOOLS USED AND WHY
+-------------------------
+
+  React 19 + TypeScript (strict)   the app itself. Strict mode catches mistakes early.
+  Vite                             runs the dev server and makes the production build.
+  Tailwind CSS 4                   all the styling. Colours are set in one place (src/index.css).
+  React Router                     the pages and the web addresses.
+  Redux Toolkit                    holds the cart only. Nothing else is in Redux.
+  TanStack React Query             every call to the server: loading, caching, retrying.
+  React Hook Form + Yup            the order form and its checks.
+  Vitest + Testing Library         the tests.
+  oxlint                           the linter.
+
+Rule of thumb used in the code: data that comes from the server goes through React Query.
+Data that the devotee builds up on their own device (the cart) goes in Redux.
+
+
+4. FOLDER AND FILE MAP
+----------------------
+
+src/main.tsx
+    Starts the app. Creates the Redux store, the React Query client and the router.
+
+src/app/            one file per page, plus the shared setup
+    App.tsx             wraps the router in the error boundary
+    AppLayout.tsx       the header, the menu, the skip link, moves focus on page change
+    HomePage.tsx        temple picker + item list + cart bar
+    CartPage.tsx        the cart page
+    OrderPage.tsx       the summary and the collection form, sends the order
+    OrderConfirmedPage.tsx   the page shown after an order is placed
+    NotFoundPage.tsx    shown for an address that does not exist
+    RouteError.tsx      shown when a page fails to load or crashes
+    routes.tsx          the list of addresses and which page each opens
+    providers.tsx       puts Redux and React Query around the app
+    store.ts            the Redux store (also saves and restores the cart)
+    queryClient.ts      the React Query settings (cache time, retries)
+    hooks.ts            typed helpers for using the Redux store
+
+src/api/            the fake server
+    index.ts            the functions the app calls (getItems, createOrder and so on)
+    seed.ts             the sample temples, items, counters and 50 sample orders
+    network.ts          adds the delay and the random failures
+    types.ts            the shapes of Temple, Item, Order and so on, and the ApiError class
+
+src/features/       code grouped by topic. Each folder has its own components, queries and tests
+    temples/            temple picker and the query that loads temples
+    items/              the item list, search box, table, and the address handling for them
+    cart/               the cart: Redux slice, saving to the browser, cart page parts, cart bar
+    order/              the order form, its rules (orderSchema), the summary, the place-order query
+    orders/             the order list page: filters, table, cancel, address handling
+
+src/components/     shared pieces used by more than one feature
+    ui/                 Button, LinkButton, Field (label + input + message), Pagination,
+                        ConfirmDialog, icons
+    StateMessages.tsx   the loading, empty and error messages
+    ErrorBoundary.tsx   catches a crash and shows "Something went wrong"
+    OfflineBanner.tsx   the yellow bar when the device is offline
+
+src/lib/            small helpers
+    date.ts             today's date, adding days, checking and showing dates
+    money.ts            shows rupees like Rs 1,250 (Indian digit grouping)
+    id.ts               makes a random id (used for the order key)
+    search.ts           the "contains" match used by item search
+    queryStatus.ts      turns a query into "loading", "error" or "success"
+    useDebouncedValue.ts   waits until typing pauses
+    useOnlineStatus.ts  tells whether the device is online
+    useDocumentTitle.ts sets the browser tab title for each page
+
+src/test/           test setup and a helper that renders the whole app for tests
+src/index.css       Tailwind and the colour palette
+docs/               this guide and the note on many users and limited stock
+README.md           the short version of this guide
+
+
+5. THE FAKE SERVER (MOCK API)
+-----------------------------
+
+The file src/api/index.ts acts like a server. It keeps its data in a normal JavaScript
+array in memory. That has a few results you should know:
+
+  - The data lives only in the browser tab. Refresh the page and everything goes back to the
+    sample data. An order you placed will not be in the order list after a refresh.
+  - Every browser has its own copy. Two people using the app do not see each other's orders.
+  - Every call waits a random 200 to 1000 milliseconds, like a real network.
+  - Every call fails on purpose about 1 time in 10 (a "network error"). This is so the
+    app's error handling gets used all the time. A failed call never changes the data.
+  - What comes back is a copy, so the app can never change the fake database by accident.
+  - Tests turn the delay and the failures off (configureMockApi in network.ts).
+
+The sample data (src/api/seed.ts):
+
+  Temples     Sabarimala Sree Dharma Sastha Temple, Ettumanoor Mahadeva Temple
+  Items       9 per temple. Sabarimala has 8 on sale (Ela Ada is not). Ettumanoor has 7 on
+              sale (Modakam and Ela Ada are not). Prices are whole rupees.
+  Counters    Sabarimala: Main, Sannidhanam, Pampa. Ettumanoor: Temple Office, East Nada.
+  Orders      50 sample orders, TDB-1000 to TDB-1049, with collection dates from 6 days ago to
+              8 days ahead. They are the same every time. New orders start at TDB-2000.
+
+The functions:
+
+  getTemples()                 all temples
+  getItems(templeId, query)    one page of items. Can search by name, or ask for certain ids.
+                               Items on sale come first, items not on sale go to the end.
+  getCounters(templeId)        the collection counters of a temple
+  getOrders(query)             one page of orders, newest first. Filters: temple, date, status,
+                               phone digits (matches any number that contains them)
+  createOrder(request)         places an order
+  cancelOrder(orderId)         cancels an order
+
+Paging: a page number that is too high or too low gives the nearest real page. The default
+page size is 10 and the largest allowed is 100. (The item list on screen asks for 5, the
+order list asks for 10.)
+
+createOrder checks, in this order:
+  1. If the same idempotency key was used before, return that earlier order.
+  2. The temple exists.
+  3. The counter exists and belongs to that temple.
+  4. The name is not empty.
+  5. The phone is 10 digits starting with 6, 7, 8 or 9.
+  6. The collection date is not in the past.
+  7. There is at least one item.
+  8. Each item exists in that temple, is on sale, and has a quantity from 1 to 20.
+  The price of each item is taken from the server's item. The price the app sends is never
+  trusted. Then it makes the order, status PLACED, and puts it at the top of the list.
+
+cancelOrder: an order that is already COLLECTED cannot be cancelled (error CONFLICT).
+Cancelling the same order twice is fine. An unknown order gives NOT_FOUND.
+
+Errors: the fake server throws an ApiError with a code: NETWORK, VALIDATION, NOT_FOUND or
+CONFLICT. The app uses the code to decide whether to retry and what to show.
+
+Order statuses: PLACED, COLLECTED, CANCELLED.
+
+
+6. THE PAGES
+------------
+
+  Address              Page
+  /                    Prasadam: pick a temple, search, add items. The item table has pages.
+  /cart                The cart: change quantities, remove items, see the total.
+  /order               The summary and the collection form. "Place order" sends it.
+  /order/confirmed     The confirmation: order number, counter, date, items, total.
+  /orders              The order list: filters, pages, cancel.
+  anything else        "Page not found".
+
+The header has three links: Prasadam, Cart (with a number when it has items) and Order list.
+
+Home page details
+  - The temple comes from the address. If there is none, the temple of the saved cart is used.
+    If there is no cart either, the first temple is used.
+  - A cart can hold items of only one temple. If the cart has items and the devotee picks
+    another temple, a box asks "Switch to ...?". "Empty cart and switch" clears the cart.
+    "Keep my cart" goes back to the temple of the cart. Until they choose, the items of the
+    cart's temple stay on screen.
+  - Items are shown 5 to a page, in a table with three columns. Items that are not on sale
+    say "Not available today" and cannot be added.
+  - When you move to another page of items, the old page stays on screen, dimmed, until the
+    new one arrives. Nothing jumps.
+  - At the bottom, a bar shows the number of items and the total, with a "View cart" button.
+
+Cart page
+  Lists the lines with - and + buttons, a remove button, the line totals and the cart total.
+  "Add more items" goes back to the temple's items. "Continue to collection details" goes to
+  /order. If the cart is empty it says so and offers "Browse prasadam".
+
+Order page
+  The summary of the cart on top and the collection form under it. If the cart is empty it
+  says "Your cart is empty" and offers a link back.
+
+Confirmation page
+  Shows "Your order is placed" with the order number in large type, the counter, the date,
+  every line and the total. "Order more prasadam" goes home. The order is handed over with
+  the page change and the browser keeps it with the page, so a refresh shows the same
+  confirmation. If someone types the address by hand with no order, they are sent home.
+  What is in the page state is checked before it is shown, because anyone can edit it.
+
+Order list page
+  Orders newest first, 10 to a page. Filters: temple, collection date, status, phone number
+  (digits only, up to 10, the search waits 350 ms after typing stops). "Clear filters"
+  resets them. Each order has "Cancel order", which first asks in a dialog. When the
+  cancel works, the row shows Cancelled at once and a notice appears. If the list is
+  filtered by "Placed", the order then drops out after the list reloads. On a phone each
+  order is a card. On a wider screen it is a table.
+  There is no login. See section 17.
+
+
+7. THE CART
+-----------
+
+Where it lives: the Redux store (src/features/cart/cartSlice.ts), and a copy is saved in the
+browser's localStorage under the name tdb-prasadam-cart-v1 every time the lines change.
+
+What a line holds: itemId, name, unitPrice (the price when it was added), quantity.
+
+Rules:
+  - One temple per cart. Adding an item of another temple starts a fresh cart for that temple.
+  - Quantity is from 1 to 20. Trying to go above 20 stops at 20 (and says so).
+  - Removing the last line empties the cart and forgets the temple.
+
+When the app starts, the saved cart is read back and checked. If the saved data is broken,
+edited by hand, or in an old format, the app just starts with an empty cart. If storage is
+full or blocked (private mode), the cart still works until the page is closed.
+
+Keeping the cart honest (src/features/cart/useCartSync.ts): when the cart page or the order
+page opens, the app asks the server about the items in the cart. Items that are gone or no
+longer on sale are removed, and prices and names are refreshed. The names of removed items
+are shown once in a notice (this notice is not saved). This is why a cart left over from
+yesterday does not hold a stale price.
+
+Money: always whole rupees, never decimals. Shown with Indian grouping, for example 1,250.
+
+
+8. PLACING AN ORDER, STEP BY STEP
+---------------------------------
+
+ 1. The devotee fills in the form and presses "Place order".
+ 2. The form checks every field (section 9). If something is wrong, the first wrong field
+    gets the focus and a message.
+ 3. If all is fine, the app sends the order: temple, form values, and only the item id and
+    quantity of each line.
+ 4. While it is sent, the button says "Placing order..." and further taps do nothing. There
+    is also a guard inside the page code, because two very quick taps can both get past
+    the form check before the first one is marked as pending.
+ 5. The order request carries an idempotency key, a random id. If the order fails and the
+    devotee presses the button again with the same details, the same key is sent. If the
+    first try did in fact get through and only the answer was lost, the server gives back
+    that first order and no second one is created. If the devotee changes anything (an
+    item, a detail), it counts as a new order with a new key.
+ 6. On success: the cart is emptied, and the confirmation page opens. The cart is emptied
+    even if the devotee has already left the page, so an order that was placed is never
+    still sitting in the cart.
+ 7. On failure: the cart and everything typed stay as they were, the button works again,
+    and a message says what happened. If the server refused the order (for example an item
+    is not on sale any more) its message is shown. If it was a network problem, the message
+    is: "We could not place your order. Your cart and details are still here, so please
+    try again."
+ 8. Placing an order is never retried automatically. The devotee decides to try again.
+    (Only reading data is retried automatically, see section 11.)
+
+The confirmation page is opened with "replace", so pressing Back from it does not return to
+the order form.
+
+
+9. THE ORDER FORM AND ITS RULES
+-------------------------------
+
+The rules are in src/features/order/orderSchema.ts.
+
+  Your name         required. 2 to 60 characters (spaces at the ends are cut off).
+  Mobile number     required. 10 digits starting with 6, 7, 8 or 9. Before the check the app
+                    removes spaces and dashes and a leading +91, 91 or 0, so
+                    "+91 98765-43210" is accepted.
+  Collection counter  required. The list of counters is loaded for the temple of the cart.
+                    If it fails to load, there is a "Try again" button for it.
+  Collection date   required. Must be a real date, not in the past, and not more than 60
+                    days from today. The 60 days is our own choice, the brief did not say.
+                    It starts as today. The date picker also stops at those limits.
+
+When messages appear: when a field is left, a message shows if it is wrong. After that it
+updates as the devotee types. The "today" used in the checks is read each time, so a form
+left open past midnight still checks against the right day.
+
+The server checks all this again. The checks in the browser are for convenience, the checks
+on the server are the ones that count.
+
+
+10. WHAT GOES IN THE WEB ADDRESS
+--------------------------------
+
+The state of a list is kept in the address, so a refresh, the Back button, or a shared link
+shows the same list.
+
+  Items:    /?temple=ettumanoor&q=pal&page=2
+              temple  the temple id        q  the search text (up to 40 characters)
+              page    the page number
+  Orders:   /orders?temple=sabarimala&date=2026-12-25&status=PLACED&phone=98&page=2
+
+Only values that differ from the defaults are written, so a plain list has a clean address.
+Everything in the address is checked before it is used, because people can type anything.
+Bad values are ignored (a bad page becomes 1, an unknown status is dropped, and so on).
+Changing a filter goes back to page 1. If the address asks for a page that does not exist,
+the server gives the closest real page and the address is corrected to match.
+
+
+11. LOADING, CACHING AND RETRIES
+--------------------------------
+
+Cache times (how long data counts as fresh, so it is not asked for again):
+
+  temples            10 minutes
+  counters           10 minutes
+  items list         60 seconds
+  items for the cart check   60 seconds
+  orders list        15 seconds
+  everything else    30 seconds (the default)
+  Data that is no longer used stays in memory for 5 minutes.
+
+Other settings in src/app/queryClient.ts:
+  - No refetch when the browser window gets focus.
+  - Only network errors are retried, and at most 2 times. The waits are 1 second, then 2,
+    then 4, never more than 8. An error like "validation" or "not found" would fail the same
+    way again, so it is shown straight away.
+  - Saving data (placing or cancelling an order) is never retried automatically.
+
+Small things that make it feel quick:
+  - Searching waits until typing pauses (300 ms for items, 350 ms for the phone filter), so
+    the server is not asked on every key.
+  - The old page of results stays on screen while the next one loads.
+  - The collection counters are loaded early, when the devotee adds an item or points at the
+    Add button, so the form opens without waiting.
+  - The home page and the confirmation page are in the main download. The cart page, the
+    order page and the order list are only downloaded when someone opens them. The
+    confirmation is kept in the main download on purpose: it must never fail to open once an
+    order has been placed.
+
+How a page decides what to show (src/lib/queryStatus.ts): if there is data, show it (even if
+a later refresh failed). If there is no data and the call failed, show the error with a
+"Try again" button. Otherwise show the loading state.
+
+
+12. WHEN SOMETHING GOES WRONG
+-----------------------------
+
+  A list fails to load        an error message with "Try again". Pages keep working.
+  The order fails             message in the form, cart and details kept (section 8).
+  The cancel fails            the message shows inside the cancel dialog, which stays open.
+  The device goes offline     a yellow bar: "You are offline. Your cart is saved, and you can
+                              order again once you are back online."
+  A page crashes while it     "Something went wrong. Please reload the page. Your cart is
+  is drawn                    saved." with a Reload button (ErrorBoundary).
+  A page file cannot be       the same message (RouteError). This can happen when a new
+  downloaded                  version was published while the page was open.
+  An address that does        "Page not found" with a way back.
+  not exist
+  A broken saved cart         ignored, the app starts with an empty cart.
+
+
+13. PHONES AND ACCESSIBILITY
+----------------------------
+
+Phones
+  - Every page fits a 360 px wide screen, and 320 px, with no sideways scrolling.
+  - The item table has three columns and the name wraps.
+  - The order list is a stack of cards on a phone and a table on a bigger screen.
+  - Buttons and links are at least 44 px high so they are easy to tap.
+  - The phone number field brings up the number keypad.
+
+Keyboard
+  - The whole flow works with the keyboard alone. The first Tab stop is "Skip to content".
+  - When the page changes, the focus moves to the main heading of the new page and the tab
+    title changes, so a screen reader says where the person is.
+  - Every control shows a clear focus ring.
+  - The confirm dialog keeps the focus inside it, Escape closes it, and the focus goes back
+    to the button that opened it.
+
+Forms
+  - Every field has a label. Required fields say so to screen readers.
+  - A field's message is tied to the field, marked as invalid, and announced when it appears.
+  - The form's own error and the loading messages are announced too.
+
+Screen readers
+  - Pressing Add says what was added and how many are in the cart.
+  - The count of items shown, the cart total and the order list status are announced when
+    they change.
+  - Tables have a caption, column headers and row headers.
+  - The cart link in the header reads as "Cart 3 items".
+
+Colours and motion
+  - Text has a contrast of at least 4.5 to 1. The edges of fields and buttons at least 3 to 1.
+    These pairs are checked by a test (src/theme.test.ts) that reads the palette.
+  - Status never relies on colour alone. Every badge also has a word.
+  - The loading shimmer and the transitions are switched off for people who ask their device
+    for less motion.
+
+
+14. TESTS
+---------
+
+Run with npm test. Every test file runs on its own in a simulated browser (jsdom). The tests
+use the fake server with the delay and the failures turned off.
+
+  src/api/api.test.ts                  the fake server: paging, filters, createOrder rules,
+                                       idempotency, cancelling
+  src/app/PlaceOrder.test.tsx          placing an order from start to end
+  src/app/routes.test.tsx              the pages and addresses
+  src/app/keyboardFlow.test.tsx        a whole order made with the keyboard only
+  src/app/queryClient.test.ts          which errors are retried and the wait times
+  src/components/ErrorBoundary.test.tsx  the crash message
+  src/components/OfflineBanner.test.tsx  the offline bar
+  src/components/ui/Pagination.test.tsx  the page buttons
+  src/features/cart/cartSlice.test.ts    the cart rules
+  src/features/cart/cartStorage.test.ts  saving and restoring the cart, broken data
+  src/features/cart/Cart.test.tsx        the cart on screen
+  src/features/items/ItemsList.test.tsx  the item list, search and pages
+  src/features/order/orderSchema.test.ts the form rules
+  src/features/order/OrderForm.test.tsx  the form on screen
+  src/features/orders/OrdersPage.test.tsx    the order list: filters, pages, cancel
+  src/features/orders/ordersParams.test.ts   reading the order list address
+  src/lib/id.test.ts                     the random id
+  src/lib/money.test.ts                  showing rupees
+  src/theme.test.ts                      colour contrast
+
+The README has a keyboard walkthrough of a full order (26 Tab presses). The test
+keyboardFlow.test.tsx does the same thing automatically.
+
+
+15. PULL REQUESTS
+-----------------
+
+  P1  Items list                   #1
+  P2  Cart and order form          #2
+  P3  Order confirmation           #3
+  P4  Orders list                  #4
+  P5  Mobile and accessibility     not opened yet
+
+P5 is being worked on in the branch feature/p5-mobile-accessibility. Those changes are
+not committed yet. The README still lists P5 as pending.
+
+
+16. WHERE TO CHANGE THINGS
+--------------------------
+
+  Maximum quantity per item (20)      MAX_QUANTITY_PER_ITEM in src/api/index.ts
+  How far ahead a date can be (60)    MAX_DAYS_AHEAD in src/features/order/orderSchema.ts
+  Name length limits                  orderSchema.ts
+  Phone number rule                   PHONE_PATTERN in src/api/index.ts, normalizePhone in
+                                      orderSchema.ts
+  Items on one page (5)               ITEMS_PAGE_SIZE in src/features/items/itemsParams.ts
+  Orders on one page (10)             ORDERS_PAGE_SIZE in src/features/orders/ordersParams.ts
+  Search wait time                    SEARCH_DELAY_MS in src/features/items/ItemSearch.tsx
+  How long data stays fresh           staleTime in each queries.ts and in src/app/queryClient.ts
+  How many retries                    MAX_RETRIES in src/app/queryClient.ts
+  Fake network delay and failures     defaults in src/api/network.ts (failureRate 0.1)
+  Add or change temples, items,       src/api/seed.ts
+  counters or sample orders
+  Colours of the whole app            the brand palette at the top of src/index.css
+  The saved cart name                 CART_STORAGE_KEY in src/features/cart/cartStorage.ts
+  Pages and addresses                 src/app/routes.tsx
+
+
+17. THINGS THAT ARE NOT DONE YET
+--------------------------------
+
+  - No real server. Everything is in the fake API, and the data resets on refresh.
+  - No stock count. An item is either on sale or not. Nothing counts how many are left, so
+    if 1,000 people ordered the last item, all 1,000 orders would go through. Fixing this
+    must happen on the server (see docs/concurrency-and-stock.md for what is needed and
+    what the app already handles).
+  - No login. The order list page is open to anyone. The brief did not ask for sign-in and
+    there is no server to check it, so a PIN inside the browser would only look like
+    protection. A real version needs a server-side login for this page and for the order
+    calls.
+  - No payment. The header text says "pay in advance", but the app does not take money.
+  - Cart and order are limited to one temple at a time.
+  - The 60-day limit for the collection date is our own choice.
+  - No notification (SMS, email) is sent when an order is placed.
+
+
+18. COMMON QUESTIONS
+--------------------
+
+If 10,000 people order different items, how does React cope?
+  Each person's browser runs its own copy of the app with its own cart and its own cache.
+  Users do not share anything in the frontend. So the load is on the server, not on React.
+  The app keeps that load low: cached reads, paged lists, searches that wait for typing to
+  pause, a cart that needs no server calls, one cart check when the cart opens, and retries
+  only for network errors with growing waits. Whether the system as a whole copes depends
+  on the real server and database, which this project does not have yet.
+
+If one item is left and 1,000 people order it?
+  Right now every order would succeed, because there is no stock count (section 17). The
+  decision about who gets the last one has to be made on the server, in one step, for
+  example by lowering the stock only when enough is left, and answering "sold out" (a 409
+  CONFLICT) to everyone else. The app is already prepared to show that message, keep the
+  cart and details, not retry, and avoid a double order for the person who did get it.
+  Details are in docs/concurrency-and-stock.md.
+
+What if someone taps "Place order" twice?
+  Only one order is made (section 8, steps 4 and 5).
+
+What if the page is refreshed in the middle of an order?
+  The cart is saved in the browser, so it is still there. The form fields are not saved.
+
+Why is my new order missing from the order list after a refresh?
+  The fake server keeps data in memory only (section 5).
+
+
+19. SMALL GLOSSARY
+------------------
+
+  Prasadam         food offered at a temple and given to devotees
+  Counter          the place in the temple where an order is collected
+  Mock API         the fake server inside the app
+  Idempotency key  a random id sent with an order. Sending the same id twice never makes
+                   two orders
+  Cache            data the app has already loaded and keeps for a while, so it does not
+                   ask again
+  Stale            data whose "fresh" time has run out, so the app may ask again
+  Debounce         wait until the person stops typing before acting
+  Lazy loading     downloading a page's code only when someone opens that page
+  Slice            a part of the Redux store with its own rules (here, the cart)
+  Query            a read from the server, handled by React Query
+  Mutation         a change on the server (place order, cancel order), handled by React Query
+  Focus            the control that the keyboard is on right now
+  Live region      a part of the page whose changes a screen reader reads out
