@@ -4,7 +4,7 @@ A small prasadam (temple food offering) pre-order app for the Travancore Devaswo
 Devotees pick a temple, add prasadam to a cart and pre-order for collection at a counter on a chosen date.
 Counter staff can look up and cancel orders.
 
-**Stack:** React + TypeScript (strict) + Vite, Tailwind CSS, React Router, Vitest + React Testing Library.
+**Stack:** React + TypeScript (strict) + Vite, Tailwind CSS, Redux Toolkit (cart state), TanStack React Query (API calls), React Router, Vitest + React Testing Library.
 There is no real backend: `src/api/` is an in-memory mock API with random latency (200-1000 ms) and a configurable failure rate (default 10%).
 
 ## Run the app
