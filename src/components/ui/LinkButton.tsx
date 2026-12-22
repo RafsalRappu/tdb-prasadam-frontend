@@ -2,7 +2,7 @@ import { Link, type LinkProps } from 'react-router-dom'
 import { buttonClass } from './Button'
 
 interface LinkButtonProps extends LinkProps {
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'dark' | 'secondary'
   size?: 'md' | 'sm'
 }
 
