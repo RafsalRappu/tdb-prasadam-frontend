@@ -4,9 +4,10 @@ import { OfflineBanner } from '../components/OfflineBanner'
 import { cartCount } from '../features/cart/cartSlice'
 import { useAppSelector } from './hooks'
 
+// the page you are on is bold with a gold line under it
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-    isActive ? 'bg-white/20 text-white' : 'text-brand-100 hover:bg-white/10'
+  `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border-b-[3px] px-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base ${
+    isActive ? 'border-gold-500 font-bold text-white' : 'border-transparent font-medium text-brand-100 hover:text-white'
   }`
 
 export function AppLayout() {
@@ -15,9 +16,8 @@ export function AppLayout() {
   const { pathname } = useLocation()
   const shownPath = useRef(pathname)
 
-  // A page change does not reload the page, so nothing tells a screen reader that it happened and the
-  // keyboard focus would stay on the link that was used. Move it to the heading of the new page.
-  // (Not when the app opens: then the first Tab must reach the "Skip to content" link.)
+  // A page change does not reload the page, so move the focus to the new heading.
+  // Not on first load, so the first Tab still reaches "Skip to content".
   useEffect(() => {
     if (shownPath.current === pathname) return
     shownPath.current = pathname
@@ -40,9 +40,10 @@ export function AppLayout() {
         Skip to content
       </a>
       <OfflineBanner />
-      <header className="bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 text-white">
-        <div className="mx-auto max-w-6xl px-4 pb-5 pt-4 sm:pb-8">
-          <nav aria-label="Main" className="-mx-3 flex flex-wrap items-center gap-1">
+      <header className="border-b-[6px] border-gold-500 bg-brand-900 text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 pt-3 sm:py-2">
+          <p className="py-1 text-lg font-extrabold tracking-tight sm:text-xl">TDB Prasadam Pre-order</p>
+          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5">
             <NavLink to="/" end className={linkClass}>
               Prasadam
             </NavLink>
@@ -51,8 +52,8 @@ export function AppLayout() {
               {count > 0 && (
                 <>
                   {' '}
-                  <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-brand-900">{count}</span>{' '}
-                  {/* the name read out is "Cart 3 items", it starts with what is shown */}
+                  <span className="rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-brand-950">{count}</span>{' '}
+                  {/* read out as "Cart 3 items" */}
                   <span className="sr-only">{count === 1 ? 'item' : 'items'}</span>
                 </>
               )}
@@ -61,13 +62,9 @@ export function AppLayout() {
               Order list
             </NavLink>
           </nav>
-          <p className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">TDB Prasadam Pre-order</p>
-          <p className="mt-1.5 max-w-xl text-brand-100">
-            Choose a temple, pay in advance and collect your prasadam at the counter on the day you pick.
-          </p>
         </div>
       </header>
-      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 pb-28 outline-none sm:py-8">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 pb-28 outline-none sm:py-10 lg:pb-10">
         <Outlet />
       </main>
     </div>

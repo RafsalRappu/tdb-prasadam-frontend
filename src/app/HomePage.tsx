@@ -18,14 +18,23 @@ export function HomePage() {
   const temples = templesQuery.data
 
   return (
-    <div className="space-y-6">
-      {/* shown at once, so a page change can move the keyboard focus here before the temples are loaded */}
-      <h1 className="text-2xl font-semibold tracking-tight">Prasadam</h1>
-      {status === 'loading' && <LoadingState label="Loading temples…" />}
-      {status === 'error' && (
-        <ErrorState message="We could not load the temples. Please try again." onRetry={() => void templesQuery.refetch()} />
-      )}
-      {status === 'success' && temples && <TempleItems temples={temples} />}
+    // items on the left, the order on the right (on a phone the order is a bar at the bottom)
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
+      <div className="min-w-0 space-y-6">
+        <div>
+          {/* shown at once, so the focus can move here before the temples load */}
+          <h1 className="text-3xl font-extrabold tracking-tight text-brand-950 sm:text-4xl">Prasadam</h1>
+          <p className="mt-2 max-w-xl text-stone-700">
+            Choose a temple, pay in advance and collect your prasadam at the counter on the day you pick.
+          </p>
+        </div>
+        {status === 'loading' && <LoadingState label="Loading temples..." />}
+        {status === 'error' && (
+          <ErrorState message="We could not load the temples. Please try again." onRetry={() => void templesQuery.refetch()} />
+        )}
+        {status === 'success' && temples && <TempleItems temples={temples} />}
+      </div>
+      <CartBar />
     </div>
   )
 }
@@ -42,22 +51,20 @@ function TempleItems({ temples }: { temples: Temple[] }) {
 
   if (!wanted) return <p>No temples are available right now.</p>
 
-  // A cart has items of one temple only. When another temple is asked for (the picker or the address),
-  // the items of the cart's temple stay on screen until the devotee decides.
+  // A cart has items of one temple only. While the devotee decides,
+  // the cart's temple stays on screen.
   const switchingTo = cartTemple && cartTemple !== wanted ? wanted : undefined
   const templeId = switchingTo ? cartTemple! : wanted
   const nameOf = (id: string) => temples.find((t) => t.id === id)?.name ?? id
 
   return (
     <>
-      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
-        <TemplePicker temples={temples} value={templeId} onChange={(id) => setTemple(id)} />
-      </div>
+      <TemplePicker temples={temples} value={templeId} onChange={(id) => setTemple(id)} />
 
       {switchingTo && (
         <section
           aria-labelledby="switch-heading"
-          className="space-y-3 rounded-2xl bg-amber-50 p-4 text-amber-950 ring-1 ring-amber-400"
+          className="space-y-3 rounded-xl bg-amber-50 p-4 text-amber-950 ring-1 ring-amber-400"
         >
           <h2 id="switch-heading" className="font-semibold">
             Switch to {nameOf(switchingTo)}?
@@ -72,10 +79,8 @@ function TempleItems({ temples }: { temples: Temple[] }) {
         </section>
       )}
 
-      {/* the key gives every temple its own list, so the old temple's page is never shown for the new one */}
+      {/* the key gives each temple its own list */}
       <ItemsList key={templeId} templeId={templeId} templeName={nameOf(templeId)} />
-
-      <CartBar />
     </>
   )
 }
