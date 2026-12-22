@@ -13,9 +13,13 @@ interface OrderFormProps {
   templeId: string
   // called only when every field is valid
   onSubmit: (values: OrderFormValues) => void
+  /** the order is being sent: the button waits and taps are ignored */
+  pending?: boolean
+  /** why the last try failed. The values stay in the form, so the devotee can press the button again */
+  error?: string
 }
 
-export function OrderForm({ templeId, onSubmit }: OrderFormProps) {
+export function OrderForm({ templeId, onSubmit, pending = false, error }: OrderFormProps) {
   const countersQuery = useCounters(templeId)
   const countersStatus = viewStatus(countersQuery)
   const counters = countersQuery.data
@@ -36,7 +40,10 @@ export function OrderForm({ templeId, onSubmit }: OrderFormProps) {
 
   return (
     <form
-      onSubmit={handleSubmit((values) => onSubmit(values))}
+      onSubmit={(event) => {
+        if (pending) event.preventDefault()
+        else void handleSubmit((values) => onSubmit(values))(event)
+      }}
       noValidate
       aria-labelledby="order-form-heading"
       className="space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-5"
@@ -113,8 +120,19 @@ export function OrderForm({ templeId, onSubmit }: OrderFormProps) {
         )}
       </Field>
 
-      <Button type="submit" className="w-full text-lg">
-        Place order
+      {error && (
+        <p role="alert" className="rounded-xl bg-red-50 p-3 font-medium text-red-900 ring-1 ring-red-300">
+          {error}
+        </p>
+      )}
+
+      {/* aria-disabled, not disabled, so the button keeps the keyboard focus while the order is sent */}
+      <Button
+        type="submit"
+        className="w-full text-lg aria-disabled:cursor-wait aria-disabled:opacity-60"
+        aria-disabled={pending || undefined}
+      >
+        {pending ? 'Placing order…' : 'Place order'}
       </Button>
     </form>
   )
