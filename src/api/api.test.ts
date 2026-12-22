@@ -34,12 +34,45 @@ describe('mock API seed data', () => {
     const temples = await getTemples()
     expect(temples.length).toBeGreaterThanOrEqual(2)
     for (const temple of temples) {
-      const items = await getItems(temple.id)
-      expect(items.length).toBeGreaterThanOrEqual(8)
-      expect(items.length).toBeLessThanOrEqual(10)
+      const { total } = await getItems(temple.id, { pageSize: 1 })
+      expect(total).toBeGreaterThanOrEqual(8)
+      expect(total).toBeLessThanOrEqual(10)
       expect((await getCounters(temple.id)).length).toBeGreaterThanOrEqual(2)
     }
     expect((await getOrders({ pageSize: 1 })).total).toBe(50)
+  })
+})
+
+describe('getItems', () => {
+  it('returns one page at a time, with the items that can be ordered first', async () => {
+    const first = await getItems('sabarimala', { pageSize: 5 })
+    const second = await getItems('sabarimala', { page: 2, pageSize: 5 })
+
+    expect(first).toMatchObject({ page: 1, pageSize: 5, total: 9, totalPages: 2 })
+    expect(first.items).toHaveLength(5)
+    expect(second.items).toHaveLength(4)
+    const all = [...first.items, ...second.items]
+    expect(new Set(all.map((it) => it.id)).size).toBe(9) // no item twice, none missing
+    expect(all.map((it) => it.active)).toEqual([...all.map((it) => it.active)].sort((a, b) => Number(b) - Number(a)))
+    expect(all.every((it) => it.templeId === 'sabarimala')).toBe(true)
+  })
+
+  it('searches by part of the name, ignoring case', async () => {
+    const found = await getItems('sabarimala', { search: ' ARA ' })
+    expect(found.items.map((it) => it.name)).toEqual(['Aravana'])
+    expect((await getItems('sabarimala', { search: 'pizza' })).total).toBe(0)
+  })
+
+  it('gives the closest real page for a page that is too high', async () => {
+    const page = await getItems('sabarimala', { page: 99, pageSize: 5 })
+    expect(page.page).toBe(2)
+    expect(page.items).toHaveLength(4)
+  })
+
+  it('looks up items by id, inactive ones included', async () => {
+    const found = await getItems('sabarimala', { ids: ['sabarimala-item-1', 'sabarimala-item-9', 'ettumanoor-item-1'], pageSize: 3 })
+    expect(found.items.map((it) => it.id)).toEqual(['sabarimala-item-1', 'sabarimala-item-9'])
+    expect((await getItems('sabarimala', { ids: [] })).total).toBe(0)
   })
 })
 

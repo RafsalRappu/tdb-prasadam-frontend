@@ -76,6 +76,16 @@ export interface OrdersQuery {
   pageSize?: number
 }
 
+export interface ItemsQuery {
+  /** Case-insensitive part of the name. */
+  search?: string
+  /** Only these items (the cart uses it to check its lines). */
+  ids?: string[]
+  /** 1-based. */
+  page?: number
+  pageSize?: number
+}
+
 export interface Page<T> {
   items: T[]
   total: number
