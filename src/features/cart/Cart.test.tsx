@@ -1,11 +1,11 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { configureMockApi, resetMockApiConfig, resetMockData } from './api'
-import App from './App'
-import { OrderForm } from './components/OrderForm'
-import { addDays, todayISO } from './lib/date'
-import { CART_STORAGE_KEY } from './store/cartStorage'
-import { renderWithProviders as render } from './test/renderApp'
+import { configureMockApi, resetMockApiConfig, resetMockData } from '../../api'
+import App from '../../app/App'
+import { OrderForm } from '../order/OrderForm'
+import { addDays, todayISO } from '../../lib/date'
+import { CART_STORAGE_KEY } from './cartStorage'
+import { renderWithProviders as render } from '../../test/renderApp'
 
 beforeEach(() => {
   resetMockData()

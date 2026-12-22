@@ -1,5 +1,5 @@
-import { MAX_QUANTITY_PER_ITEM } from '../api'
-import { formatINR } from '../lib/money'
+import { MAX_QUANTITY_PER_ITEM } from '../../api'
+import { formatINR } from '../../lib/money'
 import {
   cartCount,
   cartTotal,
@@ -7,9 +7,9 @@ import {
   lineTotal,
   removeItem,
   setQuantity,
-} from '../store/cartSlice'
-import { useAppDispatch, useAppSelector } from '../store/hooks'
-import { EmptyState } from './StateMessages'
+} from './cartSlice'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { EmptyState } from '../../components/StateMessages'
 
 const stepButton =
   'h-8 w-8 rounded-md border border-stone-400 bg-white text-lg leading-none hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800'

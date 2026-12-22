@@ -1,4 +1,4 @@
-import { MAX_QUANTITY_PER_ITEM } from '../api'
+import { MAX_QUANTITY_PER_ITEM } from '../../api'
 import { initialCartState, type CartLine, type CartState } from './cartSlice'
 
 export const CART_STORAGE_KEY = 'tdb-prasadam-cart-v1'

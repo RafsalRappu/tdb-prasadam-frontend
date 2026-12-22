@@ -1,4 +1,4 @@
-import { MAX_QUANTITY_PER_ITEM, type Item } from '../api'
+import { MAX_QUANTITY_PER_ITEM, type Item } from '../../api'
 import {
   addItem,
   cartCount,

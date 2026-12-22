@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import { MAX_QUANTITY_PER_ITEM, type Item, type Rupees } from '../api'
+import { MAX_QUANTITY_PER_ITEM, type Item, type Rupees } from '../../api'
 
 export interface CartLine {
   itemId: string

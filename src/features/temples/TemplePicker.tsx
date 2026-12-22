@@ -1,4 +1,4 @@
-import type { Temple } from '../api'
+import type { Temple } from '../../api'
 
 interface TemplePickerProps {
   temples: Temple[]

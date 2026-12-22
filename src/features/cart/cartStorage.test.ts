@@ -1,6 +1,6 @@
 import { addItem } from './cartSlice'
 import { CART_STORAGE_KEY, loadCart } from './cartStorage'
-import { createAppStore } from './index'
+import { createAppStore } from '../../app/store'
 
 const aravana = { id: 's-1', templeId: 'sabarimala', name: 'Aravana', price: 100 }
 

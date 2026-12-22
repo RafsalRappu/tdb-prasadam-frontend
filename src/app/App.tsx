@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { type Temple } from './api'
-import { useTemples, viewStatus } from './api/queries'
-import { Cart } from './components/Cart'
-import { ItemsList } from './components/ItemsList'
-import { OrderForm } from './components/OrderForm'
-import { ErrorState, LoadingState } from './components/StateMessages'
-import { TemplePicker } from './components/TemplePicker'
-import { clearCart } from './store/cartSlice'
-import { useAppDispatch, useAppSelector } from './store/hooks'
+import { type Temple } from '../api'
+import { ErrorState, LoadingState } from '../components/StateMessages'
+import { Cart } from '../features/cart/Cart'
+import { clearCart } from '../features/cart/cartSlice'
+import { ItemsList } from '../features/items/ItemsList'
+import { OrderForm } from '../features/order/OrderForm'
+import { useTemples } from '../features/temples/queries'
+import { TemplePicker } from '../features/temples/TemplePicker'
+import { viewStatus } from '../lib/queryStatus'
+import { useAppDispatch, useAppSelector } from './hooks'
 
 export default function App() {
   const templesQuery = useTemples()

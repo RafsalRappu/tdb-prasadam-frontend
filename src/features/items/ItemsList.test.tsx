@@ -1,8 +1,8 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { configureMockApi, resetMockApiConfig, resetMockData } from './api'
-import App from './App'
-import { renderWithProviders as render } from './test/renderApp'
+import { configureMockApi, resetMockApiConfig, resetMockData } from '../../api'
+import App from '../../app/App'
+import { renderWithProviders as render } from '../../test/renderApp'
 
 beforeEach(() => {
   resetMockData()

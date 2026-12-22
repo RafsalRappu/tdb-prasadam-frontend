@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { type Item } from '../api'
-import { useItems, viewStatus } from '../api/queries'
-import { formatINR } from '../lib/money'
-import { matchesQuery } from '../lib/search'
-import { addItem, syncWithCatalog } from '../store/cartSlice'
-import { useAppDispatch } from '../store/hooks'
-import { EmptyState, ErrorState, LoadingState } from './StateMessages'
+import { type Item } from '../../api'
+import { viewStatus } from '../../lib/queryStatus'
+import { useItems } from './queries'
+import { formatINR } from '../../lib/money'
+import { matchesQuery } from '../../lib/search'
+import { addItem, syncWithCatalog } from '../cart/cartSlice'
+import { useAppDispatch } from '../../app/hooks'
+import { EmptyState, ErrorState, LoadingState } from '../../components/StateMessages'
 
 interface ItemsListProps {
   templeId: string

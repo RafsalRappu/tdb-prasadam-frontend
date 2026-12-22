@@ -1,14 +1,15 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { useCounters, viewStatus } from '../api/queries'
-import { addDays, todayISO } from '../lib/date'
+import { viewStatus } from '../../lib/queryStatus'
+import { useCounters } from './queries'
+import { addDays, todayISO } from '../../lib/date'
 import {
   cleanOrderForm,
   MAX_DAYS_AHEAD,
   validateOrderForm,
   type OrderFormField,
   type OrderFormValues,
-} from '../lib/orderForm'
-import { ErrorState, LoadingState } from './StateMessages'
+} from './orderSchema'
+import { ErrorState, LoadingState } from '../../components/StateMessages'
 
 interface OrderFormProps {
   templeId: string

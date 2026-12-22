@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit'
-import { cartReducer } from './cartSlice'
-import { loadCart, saveCart } from './cartStorage'
+import { cartReducer } from '../features/cart/cartSlice'
+import { loadCart, saveCart } from '../features/cart/cartStorage'
 
 /** A new store per call so tests do not share state. The cart is restored from and saved to localStorage. */
 export function createAppStore() {
