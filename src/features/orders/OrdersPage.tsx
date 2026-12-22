@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Order } from '../../api'
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateMessages'
-import { Button } from '../../components/ui/Button'
+import { Button, buttonClass } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Field, inputClass } from '../../components/ui/Field'
 import { Pagination } from '../../components/ui/Pagination'
@@ -11,10 +11,37 @@ import { viewStatus } from '../../lib/queryStatus'
 import { useTemples } from '../temples/queries'
 import { OrdersTable } from './OrdersTable'
 import { hasActiveFilters, ORDER_STATUSES, ORDERS_PAGE_SIZE } from './ordersParams'
+import type { OrderStatus } from '../../api'
 import { useCancelOrder, useOrders } from './queries'
 import { useOrdersFilters } from './useOrdersFilters'
 
 const STATUS_LABEL = { PLACED: 'Placed', COLLECTED: 'Collected', CANCELLED: 'Cancelled' } as const
+
+// The status filter is a row of buttons. "All" has no status.
+function StatusTabs({ value, onChange }: { value: OrderStatus | undefined; onChange: (status: OrderStatus | undefined) => void }) {
+  const options: { status: OrderStatus | undefined; label: string }[] = [
+    { status: undefined, label: 'All' },
+    ...ORDER_STATUSES.map((status) => ({ status, label: STATUS_LABEL[status] })),
+  ]
+  return (
+    <div role="group" aria-label="Status" className="flex flex-wrap gap-2">
+      {options.map(({ status, label }) => {
+        const pressed = value === status
+        return (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={pressed}
+            onClick={() => onChange(status)}
+            className={`${buttonClass({ variant: pressed ? 'dark' : 'ghost', size: 'sm' })} ${pressed ? '' : 'bg-brand-100'}`}
+          >
+            {label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 export function OrdersPage() {
   useDocumentTitle('Order list')
@@ -54,10 +81,11 @@ export function OrdersPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Order list</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <h1 className="text-3xl font-extrabold tracking-tight text-brand-950 sm:text-4xl">Order list</h1>
 
-      <section aria-label="Filters" className="grid gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:grid-cols-2 lg:grid-cols-4">
+        <section aria-label="Day and temple" className="grid gap-4 sm:grid-cols-2 lg:w-[34rem]">
         <Field id="filter-temple" label="Temple">
           {(control) => (
             <select
@@ -88,37 +116,26 @@ export function OrdersPage() {
           )}
         </Field>
 
-        <Field id="filter-status" label="Status">
-          {(control) => (
-            <select
-              {...control}
-              value={filters.status ?? ''}
-              onChange={(e) => setFilters({ status: ORDER_STATUSES.find((s) => s === e.target.value) })}
-              className={inputClass(false)}
-            >
-              <option value="">All statuses</option>
-              {ORDER_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {STATUS_LABEL[s]}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+        </section>
+      </div>
 
-        <PhoneSearch phone={filters.phone} onSearch={(phone) => setFilters({ phone })} />
-
-        {hasActiveFilters(filters) && (
-          <div className="sm:col-span-2 lg:col-span-4">
-            <Button variant="secondary" size="sm" onClick={clearFilters}>
-              Clear filters
-            </Button>
-          </div>
-        )}
+      <section aria-label="Status and phone" className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <StatusTabs value={filters.status} onChange={(status) => setFilters({ status })} />
+        <div className="lg:w-80">
+          <PhoneSearch phone={filters.phone} onSearch={(phone) => setFilters({ phone })} />
+        </div>
       </section>
 
+      {hasActiveFilters(filters) && (
+        <div>
+          <Button variant="secondary" size="sm" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        </div>
+      )}
+
       {notice && (
-        <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 p-3 text-emerald-950 ring-1 ring-emerald-300">
+        <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-emerald-950 ring-1 ring-emerald-300">
           <p>{notice}</p>
           <Button variant="secondary" size="sm" onClick={() => setNotice('')}>
             Dismiss
@@ -127,7 +144,7 @@ export function OrdersPage() {
       )}
 
       <section aria-label="Order list" aria-busy={ordersQuery.isFetching} className="space-y-4">
-        {status === 'loading' && <LoadingState label="Loading orders…" rows={6} />}
+        {status === 'loading' && <LoadingState label="Loading orders..." rows={6} />}
         {status === 'error' && (
           <ErrorState message="We could not load the orders. Please try again." onRetry={() => void ordersQuery.refetch()} />
         )}
@@ -145,7 +162,7 @@ export function OrdersPage() {
             ) : (
               <>
                 <p className="text-sm text-stone-700" aria-live="polite">
-                  Showing {(data.page - 1) * ORDERS_PAGE_SIZE + 1}–{(data.page - 1) * ORDERS_PAGE_SIZE + data.items.length} of{' '}
+                  Showing {(data.page - 1) * ORDERS_PAGE_SIZE + 1}-{(data.page - 1) * ORDERS_PAGE_SIZE + data.items.length} of{' '}
                   {data.total} {data.total === 1 ? 'order' : 'orders'}
                 </p>
                 <div className={ordersQuery.isPlaceholderData ? 'opacity-60 motion-safe:transition-opacity' : undefined}>
@@ -167,7 +184,7 @@ export function OrdersPage() {
         <ConfirmDialog
           title={`Cancel order ${orderToCancel.orderNumber}?`}
           confirmLabel="Yes, cancel order"
-          pendingLabel="Cancelling…"
+          pendingLabel="Cancelling..."
           keepLabel="Keep order"
           pending={cancel.isPending}
           error={cancel.isError ? cancel.error.message : undefined}
@@ -175,7 +192,7 @@ export function OrdersPage() {
           onClose={closeDialog}
         >
           <p>
-            {orderToCancel.devoteeName}&rsquo;s order for {orderToCancel.lines.length}{' '}
+            {orderToCancel.devoteeName}&apos;s order for {orderToCancel.lines.length}{' '}
             {orderToCancel.lines.length === 1 ? 'item' : 'items'} will be marked as cancelled. This cannot be undone.
           </p>
         </ConfirmDialog>

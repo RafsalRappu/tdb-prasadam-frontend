@@ -16,13 +16,12 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 
 const formatPhone = (phone: string) => `${phone.slice(0, 5)} ${phone.slice(5)}`
 
-const headerCell = 'px-4 py-3 text-xs font-semibold uppercase tracking-wide text-brand-900'
+const headerCell = 'px-4 py-3 text-sm font-bold text-brand-950'
 
-// On a phone every order is a small card (a two column grid). Most values take the whole row
-// and show their column name in front of them. The order number and the status share the top row:
-// they are moved there with `order-`, while the cells stay in the same order as the column headers.
+// On a phone every order is a small card (two column grid). Most values take the whole row
+// with their column name in front. The order number and the status share the top row.
 const base = 'flex gap-4 py-1.5 md:table-cell md:px-4 md:py-3 md:align-top'
-const labelled = `${base} col-span-2 items-start justify-between before:shrink-0 before:text-xs before:font-semibold before:uppercase before:text-stone-600 before:content-[attr(data-label)] md:before:hidden`
+const labelled = `${base} col-span-2 items-start justify-between before:shrink-0 before:text-sm before:font-semibold before:text-stone-700 before:content-[attr(data-label)] md:before:hidden`
 const unlabelled = `${base} before:hidden`
 
 interface OrdersTableProps {
@@ -33,10 +32,10 @@ interface OrdersTableProps {
 
 export function OrdersTable({ orders, templeNames, onCancel }: OrdersTableProps) {
   return (
-    <div className="md:overflow-hidden md:rounded-2xl md:bg-white md:shadow-sm md:ring-1 md:ring-stone-200">
+    <div>
       <table role="table" className="block w-full text-left md:table">
         <caption className="sr-only">Orders, newest first</caption>
-        <thead role="rowgroup" className="sr-only md:not-sr-only md:table-header-group md:bg-brand-100">
+        <thead role="rowgroup" className="sr-only md:not-sr-only md:table-header-group md:border-b-2 md:border-brand-900">
           <tr role="row" className="md:table-row">
             <th role="columnheader" scope="col" className={headerCell}>Order</th>
             <th role="columnheader" scope="col" className={headerCell}>Collection</th>
@@ -49,14 +48,14 @@ export function OrdersTable({ orders, templeNames, onCancel }: OrdersTableProps)
             </th>
           </tr>
         </thead>
-        <tbody role="rowgroup" className="block md:table-row-group md:divide-y md:divide-stone-200">
+        <tbody role="rowgroup" className="block md:table-row-group md:divide-y md:divide-brand-200">
           {orders.map((order) => (
             <tr
               key={order.id}
               role="row"
-              className="mb-3 grid grid-cols-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-stone-200 md:mb-0 md:table-row md:rounded-none md:p-0 md:shadow-none md:ring-0"
+              className="mb-3 grid grid-cols-2 rounded-xl bg-brand-100 p-4 md:mb-0 md:table-row md:rounded-none md:bg-transparent md:p-0"
             >
-              <td role="cell" data-label="Order" className={`${unlabelled} order-1 col-span-1 items-center text-base font-semibold md:whitespace-nowrap md:text-inherit`}>
+              <td role="cell" data-label="Order" className={`${unlabelled} order-1 col-span-1 items-center text-lg font-extrabold md:whitespace-nowrap md:text-inherit md:text-base`}>
                 {order.orderNumber}
               </td>
               <td role="cell" data-label="Collection" className={`${labelled} order-3`}>
@@ -77,7 +76,7 @@ export function OrdersTable({ orders, templeNames, onCancel }: OrdersTableProps)
                 <ul className="text-right md:text-left">
                   {order.lines.map((line) => (
                     <li key={line.itemId}>
-                      {line.quantity} × {line.name}
+                      {line.quantity} x {line.name}
                     </li>
                   ))}
                 </ul>
@@ -110,7 +109,7 @@ export function OrdersTable({ orders, templeNames, onCancel }: OrdersTableProps)
                   </Button>
                 ) : (
                   <span className="text-sm text-stone-600">
-                    <span aria-hidden="true">—</span>
+                    <span aria-hidden="true">-</span>
                     <span className="sr-only">No actions</span>
                   </span>
                 )}

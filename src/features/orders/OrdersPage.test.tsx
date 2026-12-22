@@ -35,7 +35,7 @@ describe('Orders table', () => {
     await openOrders()
 
     expect(rows()).toHaveLength(10)
-    expect(summary()).toHaveTextContent('Showing 1–10 of 50 orders')
+    expect(summary()).toHaveTextContent('Showing 1-10 of 50 orders')
     for (const name of ['Order', 'Collection', 'Devotee', 'Items', 'Total', 'Status']) {
       expect(screen.getByRole('columnheader', { name })).toBeInTheDocument()
     }
@@ -46,7 +46,7 @@ describe('Orders table', () => {
     expect(cells[0]).toHaveTextContent(first.orderNumber)
     expect(cells[1]).toHaveTextContent(formatDate(first.collectionDate))
     expect(cells[2]).toHaveTextContent(first.devoteeName)
-    expect(cells[3]).toHaveTextContent(`${first.lines[0].quantity} × ${first.lines[0].name}`)
+    expect(cells[3]).toHaveTextContent(`${first.lines[0].quantity} x ${first.lines[0].name}`)
     expect(cells[4]).toHaveTextContent(/^₹/)
   })
 
@@ -57,27 +57,27 @@ describe('Orders table', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
-    await waitFor(() => expect(summary()).toHaveTextContent('Showing 11–20 of 50 orders'))
+    await waitFor(() => expect(summary()).toHaveTextContent('Showing 11-20 of 50 orders'))
     expect(router.state.location.search).toBe('?page=2')
     expect(orderNumbers()).not.toEqual(firstPage)
     expect(screen.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
 
     await user.click(screen.getByRole('button', { name: 'Page 5' }))
-    await waitFor(() => expect(summary()).toHaveTextContent('Showing 41–50 of 50 orders'))
+    await waitFor(() => expect(summary()).toHaveTextContent('Showing 41-50 of 50 orders'))
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
   })
 
   it('filtering by status shows only that status and goes back to page 1', async () => {
     const user = userEvent.setup()
     const { router } = await openOrders('/orders?page=3')
-    await waitFor(() => expect(summary()).toHaveTextContent('Showing 21–30'))
+    await waitFor(() => expect(summary()).toHaveTextContent('Showing 21-30'))
 
-    await user.selectOptions(screen.getByLabelText('Status'), 'CANCELLED')
+    await user.click(within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name: 'Cancelled' }))
 
     const cancelled = (await getOrders({ status: 'CANCELLED', pageSize: 1 })).total
     await waitFor(() => expect(summary()).toHaveTextContent(`of ${cancelled} order`))
     expect(router.state.location.search).toBe('?status=CANCELLED')
-    expect(summary()).toHaveTextContent('Showing 1–')
+    expect(summary()).toHaveTextContent('Showing 1-')
     for (const row of rows()) expect(row).toHaveTextContent('Cancelled')
   })
 
@@ -88,9 +88,9 @@ describe('Orders table', () => {
     // opening the address again is what a refresh does
     await openOrders('/orders?status=PLACED&page=2')
 
-    expect(screen.getByLabelText('Status')).toHaveValue('PLACED')
+    expect(within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name: 'Placed' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
-    expect(summary()).toHaveTextContent(`Showing 11–${Math.min(20, placed)} of ${placed}`)
+    expect(summary()).toHaveTextContent(`Showing 11-${Math.min(20, placed)} of ${placed}`)
     for (const row of rows()) expect(row).toHaveTextContent('Placed')
   })
 
@@ -154,15 +154,15 @@ describe('Orders table', () => {
     const { router } = await openOrders('/orders?page=99')
 
     await waitFor(() => expect(router.state.location.search).toBe('?page=5'))
-    expect(summary()).toHaveTextContent('Showing 41–50 of 50 orders')
+    expect(summary()).toHaveTextContent('Showing 41-50 of 50 orders')
   })
 
   it('ignores values in the URL that are not valid', async () => {
     await openOrders('/orders?status=DONE&date=tomorrow&page=-3')
 
-    expect(screen.getByLabelText('Status')).toHaveValue('')
+    expect(within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByLabelText('Collection date')).toHaveValue('')
-    expect(summary()).toHaveTextContent('Showing 1–10 of 50 orders')
+    expect(summary()).toHaveTextContent('Showing 1-10 of 50 orders')
   })
 
   it('shows an error with a retry when the orders cannot be loaded', async () => {
