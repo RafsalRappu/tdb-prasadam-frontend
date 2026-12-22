@@ -1,5 +1,5 @@
-﻿import { useState } from 'react'
-import { getTemples } from './api'
+import { useState } from 'react'
+import { getTemples, type Temple } from './api'
 import { ItemsList } from './components/ItemsList'
 import { ErrorState, LoadingState } from './components/StateMessages'
 import { TemplePicker } from './components/TemplePicker'
@@ -33,7 +33,7 @@ export default function App() {
 }
 
 interface TempleOrderingProps {
-  temples: Awaited<ReturnType<typeof getTemples>>
+  temples: Temple[]
   templeId: string | undefined
   onTempleChange: (templeId: string) => void
 }
